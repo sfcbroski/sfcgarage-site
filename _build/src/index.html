@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>SFC Garage | Simple Fun Cars</title>
+<meta name="description" content="SFC Garage helps club racers and new track drivers get faster and have more fun: a rolling track day and race calendar, real-world advice, and soon coaching and trackside support.">
+<style>
+.hero{background:var(--y);color:var(--k)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,58px);text-wrap:balance}
+.hero p{font-size:19px;max-width:52ch;margin:18px 0 26px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-logo{background:var(--k);border-radius:18px;padding:clamp(24px,4vw,48px);box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.hero-logo .tag{color:var(--y);font:600 clamp(20px,2.4vw,28px) "Barlow Condensed",sans-serif;margin-top:14px;min-height:1.3em;transition:opacity .3s}
+.up h2,.pillars h2,.coach h2{font-size:clamp(30px,3.6vw,42px)}
+.up-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.up-head a{font-weight:600}
+.up-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.up-card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px}
+.up-card .d{font:800 22px "Barlow Condensed",sans-serif}
+.up-card .w{font-weight:600}
+.up-card .m{font-size:15px;color:var(--mute)}
+.pillars{background:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}
+.pgrid div{border-top:4px solid var(--k);padding-top:14px}
+.pgrid h3{font-size:24px;margin-bottom:6px}
+.pgrid p{margin:0;font-size:16px;color:#3a3a38}
+.coach{background:var(--k);color:#fff}
+.coach .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+.coach p{color:#d8d6ce;max-width:56ch}
+.coach .pill{display:inline-block;background:var(--red);color:#fff;font-weight:600;border-radius:99px;padding:3px 12px;font-size:14px;margin-bottom:12px}
+@media(max-width:900px){.hero .wrap,.coach .wrap{grid-template-columns:minmax(0,1fr)}.up-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.up-list,.pgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+{{NAV:home}}
+<main>
+<section class="hero band">
+ <div class="wrap">
+  <div>
+   <h1>Get faster, have more fun, and keep the car in one piece.</h1>
+   <p>SFC Garage helps club racers and new track drivers with real-world advice, budget-friendly know-how and a calendar of where to drive next. Coaching and trackside support are on the way, from someone who wrenches and races his own cars.</p>
+   <div class="ctas"><a class="btn" href="calendar.html">Find your next track day</a><a class="btn alt" href="about.html">Meet the garage</a></div>
+  </div>
+  <div class="hero-logo">
+   <img src="assets/logo-reversed.svg" alt="SFC Garage">
+   <div class="tag" id="tag" aria-live="off">Simple Fun Cars</div>
+  </div>
+ </div>
+</section>
+
+<section class="up band">
+ <div class="wrap">
+  <div class="up-head"><h2>Coming up</h2><a href="calendar.html">Full calendar, filters and map</a></div>
+  <div class="up-list" id="up"><p>Loading the calendar…</p></div>
+ </div>
+</section>
+
+<section class="pillars band">
+ <div class="wrap">
+  <h2>What you'll find here</h2>
+  <div class="pgrid">
+   <div><h3>Getting started</h3><p>Your first track day without the panic: what to bring, which club to join, what it really costs.</p></div>
+   <div><h3>Seat time</h3><p>Driving tips, track notes and onboard breakdowns that find you real tenths, not just hype.</p></div>
+   <div><h3>Wrenching</h3><p>Real garage work on real budgets, including the parts that went wrong.</p></div>
+   <div><h3>Where to race</h3><p>A rolling calendar of club racing, track days and pro events, filtered by how far you'll drive.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="coach band">
+ <div class="wrap">
+  <div>
+   <span class="pill">Coming soon</span>
+   <h2>Coaching and trackside support</h2>
+   <p>One-on-one coaching and an extra set of hands in the paddock for your race weekend. It isn't open yet. Follow along on social to be first to hear when it is.</p>
+  </div>
+  <div class="socials">{{SOCIALS}}</div>
+ </div>
+</section>
+</main>
+{{FOOT}}
+<script src="data/calendar-data.js"></script>
+<script>
+{
+const T=["Simple Fun Cars","Sorta Fast Cars","Send For Checkers","Speed For Cheap","Smooth, Fast, Consistent","Snapped, Fixed, Celebrated"];let i=0;const tag=document.getElementById('tag');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{i=(i+1)%T.length;tag.style.opacity=0;setTimeout(()=>{tag.textContent=T[i];tag.style.opacity=1},300)},2800);
+const box=document.getElementById('up');
+try{
+ const S=window.SFC,MS=864e5,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const dn=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/MS};const dt=d=>new Date(d*MS);
+ const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/MS;
+ const COL={Enduro:'#1f6fd1',HST:'#0f9d8a',Pro:'#8b3fd6',Sprint:'#e0301e','Sprint+Enduro':'#ef8a00'};
+ const fam={};S.FAM.forEach(([f,l])=>l.forEach(s=>fam[s]=f));const pro=new Set(['IMSA','SRO America']);
+ const rng=(a,b)=>{const A=dt(a),B=dt(b),ma=MON[A.getUTCMonth()],mb=MON[B.getUTCMonth()];return a===b?ma+' '+A.getUTCDate():ma===mb?ma+' '+A.getUTCDate()+'–'+B.getUTCDate():ma+' '+A.getUTCDate()+'–'+mb+' '+B.getUTCDate()};
+ const ev=S.DATA.trim().split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const p=l.split('|');return {s:dn(p[0]),e:dn(p[1]),series:p[2],track:p[3],type:p[4],fmt:p[5]}}).filter(e=>e.e>=TODAY).sort((a,b)=>a.s-b.s).slice(0,6);
+ box.replaceChildren(...ev.map(e=>{const a=document.createElement('a');a.className='up-card';a.href='calendar.html';a.style.setProperty('--c',COL[e.type]||'#141414');a.style.textDecoration='none';
+  const d=document.createElement('div');d.className='d';d.textContent=(e.s<=TODAY?'Now · ':'')+rng(e.s,e.e);
+  const w=document.createElement('div');w.className='w';w.textContent=(pro.has(fam[e.series])?fam[e.series]+' · ':'')+e.series+' at '+e.track;
+  const m=document.createElement('div');m.className='m';m.textContent=e.type+(e.fmt?' · '+e.fmt:'');a.append(d,w,m);return a}));
+ if(!ev.length)box.textContent='Nothing scheduled right now. Check back soon.';
+}catch(err){box.innerHTML='<p><a href="calendar.html">See the track calendar</a></p>'}
+}
+</script>
+</body>
+</html>

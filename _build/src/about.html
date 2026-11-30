@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>About | SFC Garage</title>
+<meta name="description" content="Meet Brian Dombroski, the club racer and wrencher behind SFC Garage, and the cars in the garage.">
+<style>
+.ab-hero{background:var(--y)}
+.ab-hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.ab-hero h1{font-size:clamp(38px,5vw,60px)}
+.ab-hero p{font-size:19px;max-width:54ch}
+.photo{aspect-ratio:4/3;border-radius:16px;background:repeating-linear-gradient(-45deg,#141414 0 18px,#1f1f1f 18px 36px);color:#FFD21F;display:grid;place-items:center;text-align:center;padding:20px;font:600 18px "Barlow Condensed",sans-serif}
+.story .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px 56px}
+.story h2,.garage h2,.tracks h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}
+.story p{max-width:64ch}
+.facts{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;align-self:start}
+.facts dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
+.facts dt{font-weight:600}.facts dd{margin:0;color:#3a3a38}
+.garage{background:#fff}
+.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.car{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+.car .photo{border-radius:0}
+.car .body{padding:20px 22px}
+.car h3{font-size:30px}
+.car .sub{color:var(--mute);font-weight:600;margin:2px 0 10px}
+.car ul{margin:0;padding-left:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips span{background:var(--k);color:var(--y);font-weight:600;border-radius:99px;padding:6px 14px}
+@media(max-width:860px){.ab-hero .wrap,.story .wrap,.cars{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+{{NAV:about}}
+<main>
+<section class="ab-hero band">
+ <div class="wrap">
+  <div>
+   <h1>Hi, I'm Brian. I race cheap cars and fix them myself.</h1>
+   <p>SFC Garage is where I share what I've learned on track and in the garage, so your first track day goes better than mine did and your race car spends more time on track than on jack stands.</p>
+  </div>
+  <div class="photo" role="img" aria-label="Photo placeholder">Photo: you with the car in the paddock</div>
+ </div>
+</section>
+
+<section class="story band">
+ <div class="wrap">
+  <div>
+   <h2>How I got here</h2>
+   <p>[How you got into racing: your first track day, what hooked you, and the year.] Since then I've done track days, NASA racing and MX-5 Cup, mostly in Miatas, at tracks like Hallett, Road Atlanta and Eagles Canyon.</p>
+   <p>I do my own wrenching. Some of it goes great. Some of it becomes content. Either way, I'd rather show you the real version (the budget, the broken parts, the lap that finally clicked) than a highlight reel.</p>
+   <p>The name stands for Simple Fun Cars, because you don't need a big budget or a fast car to have a great time on track. You need seat time, a car you trust, and people around you who'll help. That's what SFC Garage is for, and it's why coaching and trackside support are next.</p>
+  </div>
+  <aside class="facts">
+   <dl>
+    <dt>Home base</dt><dd>[Your city / region]</dd>
+    <dt>Racing</dt><dd>NASA, MX-5 Cup, track days</dd>
+    <dt>Driving since</dt><dd>[Year]</dd>
+    <dt>Best result</dt><dd>[A finish or lap time you're proud of]</dd>
+    <dt>Day job</dt><dd>[Optional]</dd>
+   </dl>
+  </aside>
+ </div>
+</section>
+
+<section class="garage band">
+ <div class="wrap">
+  <h2>In the garage</h2>
+  <div class="cars">
+   <article class="car">
+    <div class="photo" role="img" aria-label="Photo placeholder">Photo: the Miata</div>
+    <div class="body">
+     <h3>The Miata</h3>
+     <div class="sub">[Year and generation, e.g. NB or ND]</div>
+     <ul><li>[Key mods: suspension, tires, safety gear]</li><li>[What you race it in]</li><li>[A story: best weekend, worst failure]</li></ul>
+    </div>
+   </article>
+   <article class="car">
+    <div class="photo" role="img" aria-label="Photo placeholder">Photo: the NSX</div>
+    <div class="body">
+     <h3>The NSX</h3>
+     <div class="sub">[Year and details]</div>
+     <ul><li>[What you do with it: track days, projects, weekend drives]</li><li>[What's been done to it]</li></ul>
+    </div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="tracks band">
+ <div class="wrap">
+  <h2>Where you'll find me</h2>
+  <div class="chips"><span>Hallett</span><span>Road Atlanta</span><span>Eagles Canyon</span><span>[More tracks]</span></div>
+  <p style="margin-top:22px"><a class="btn" href="calendar.html">See what's coming up</a></p>
+ </div>
+</section>
+</main>
+{{FOOT}}
+</body>
+</html>

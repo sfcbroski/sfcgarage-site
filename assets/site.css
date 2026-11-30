@@ -1,0 +1,37 @@
+/* SFC Garage shared styles: header, footer, type and colours used on every page. */
+:root{color-scheme:light;--y:#FFD21F;--k:#141414;--red:#E0301E;--paper:#F4F3EF;--card:#fff;--ink:#141414;--mute:#5d5d5a;--line:#dcdad3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(4vw,18px)}
+
+/* header */
+.site-head{background:var(--k);color:#fff;padding:12px max(4vw,18px);position:relative;z-index:10}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.site-head .logo img{height:34px;width:auto}
+.site-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.site-nav a{text-decoration:none;font-weight:600;padding:10px 14px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.site-nav a:hover{background:#2a2a2a}
+.site-nav a[aria-current=page]{background:var(--y);color:var(--k)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--k);background:var(--k);color:var(--y);font-size:17px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--k)}
+.btn:hover{transform:translateY(-1px)}
+
+/* footer */
+.site-foot{background:var(--k);color:#d8d6ce;padding:40px max(4vw,18px);font-size:15px}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between;align-items:flex-start}
+.site-foot img{height:30px;width:auto;margin-bottom:10px}
+.site-foot p{margin:4px 0;max-width:52ch}
+.socials{display:flex;gap:10px;flex-wrap:wrap}
+.socials a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #3a3a3a;border-radius:8px;text-decoration:none;color:#fff;font-weight:600}
+.socials a:hover{border-color:var(--y);color:var(--y)}
+.socials svg{width:18px;height:18px}
+@media(max-width:600px){.site-head .logo img{height:28px}.site-nav a{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
