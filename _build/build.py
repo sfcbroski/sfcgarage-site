@@ -6,7 +6,6 @@ HEAD='''<meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:site_name" content="SFC Garage">
-<meta property="og:image" content="https://sfcgarage.com/assets/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -25,9 +24,21 @@ def nav(cur):
     links=''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
     return f'<header class="site-head"><div class="wrap"><a class="logo" href="index.html" aria-label="SFC Garage home"><img src="assets/logo-reversed.svg" alt="SFC Garage"></a><nav class="site-nav" aria-label="Main">{links}</nav></div></header>'
 FOOT=f'''<footer class="site-foot"><div class="wrap">
-<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Now booking one-on-one coaching.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Request coaching</a>.{{{{/IF_COACH}}}} Trackside support coming later.</p></div>
+<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p><a href="first-track-day.html" style="color:var(--y)">New to track days? Start here</a>.</p><p>Now booking one-on-one coaching.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Request coaching</a>.{{{{/IF_COACH}}}} Trackside support coming later.</p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials">{SOCIALS}</div></div>
 </div></footer>'''
+SITE='https://sfcgarage.com/'
+OGIMG={'index.html':'og-home','calendar.html':'og-calendar','about.html':'og-about','coaching.html':'og-coaching','first-track-day.html':'og-first-track-day'}
+def add_meta(f,s):
+    if f not in OGIMG: return s
+    t=_re.search(r'<title>(.*?)</title>',s).group(1); d=_re.search(r'<meta name="description" content="(.*?)"',s).group(1)
+    url=SITE+('' if f=='index.html' else f)
+    m=(f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="{url}">\n'
+       f'<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n'
+       f'<meta property="og:image" content="{SITE}assets/{OGIMG[f]}.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+       f'<meta property="og:image:alt" content="{t}">\n<meta name="twitter:card" content="summary_large_image">\n')
+    return s.replace('</head>',m+'</head>',1)
+PAGES=[]
 for f in os.listdir(os.path.join(HERE,'src')):
     if f=='coaching.html' and not COACH_READY: continue
     s=open(os.path.join(HERE,'src',f)).read()
@@ -37,6 +48,14 @@ for f in os.listdir(os.path.join(HERE,'src')):
     s=_re.sub(r'\{\{IF_COACH\}\}(.*?)\{\{/IF_COACH\}\}',lambda m:m.group(1) if COACH_READY else '',s,flags=_re.S)
     s=_re.sub(r'\{\{IF_NOCOACH\}\}(.*?)\{\{/IF_NOCOACH\}\}',lambda m:'' if COACH_READY else m.group(1),s,flags=_re.S)
     s=s.replace('{{FORM_ENDPOINT}}',FORM_ENDPOINT).replace('{{HEAD}}',HEAD).replace('{{FOOT}}',FOOT).replace('{{SOCIALS}}',SOCIALS)
+    s=add_meta(f,s)
     assert '{{' not in s.replace('{{p.','').replace('{{ ',''), f
     open(os.path.join(HERE,'..',f),'w').write(s)
+    if f in OGIMG: PAGES.append(f)
 print('built',os.listdir(os.path.join(HERE,'src')))
+import datetime as _dt
+_today=_dt.date.today().isoformat()
+_order=['index.html','calendar.html','coaching.html','first-track-day.html','about.html']
+_sm=''.join(f'<url><loc>{SITE}{"" if f=="index.html" else f}</loc><lastmod>{_today}</lastmod></url>' for f in _order if f in PAGES)
+open(os.path.join(HERE,'..','sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+_sm+'</urlset>\n')
+open(os.path.join(HERE,'..','robots.txt'),'w').write('User-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n')
