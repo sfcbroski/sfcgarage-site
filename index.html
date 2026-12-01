@@ -97,8 +97,10 @@
 <script src="data/calendar-data.js"></script>
 <script>
 {
-const T=["Simple Fun Cars","Sorta Fast Cars","Send For Checkers","Speed For Cheap","Smooth, Fast, Consistent","Snapped, Fixed, Celebrated"];let i=0;const tag=document.getElementById('tag');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{i=(i+1)%T.length;tag.style.opacity=0;setTimeout(()=>{tag.textContent=T[i];tag.style.opacity=1},300)},2800);
+const V=["Sorta Fast Cars","Send For Checkers","Sideways, Frantic, Committed","Smooth, Fast, Consistent","Seriously Fun Coaching","Seat-time First, Confidence","Stay For Checkers","Start From Confidence","Show up, Focus, Cooldown lap","Snapped, Fixed, Celebrated","Stripped Fasteners Club","Some Fasteners Cross-threaded","Spares, Fuel, Coffee","Support From the Crew","Speed For Cheap","Seat-time For Cheap","Smells Faintly of Coolant","Should've Fixed the Clutch","Snacks, Fuel, Caffeine"];
+const shuf=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
+let T=["Simple Fun Cars",...shuf(V)],i=0;const tag=document.getElementById('tag');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{i++;if(i>=T.length){T=["Simple Fun Cars",...shuf(V)];i=0}tag.style.opacity=0;setTimeout(()=>{tag.textContent=T[i];tag.style.opacity=1},300)},2800);
 const box=document.getElementById('up');
 try{
  const S=window.SFC,MS=864e5,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
