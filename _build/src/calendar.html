@@ -83,6 +83,7 @@ main{padding:18px max(4vw,16px) 40px}
 .seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
 .tgroups{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;width:100%}
 .tgroups[hidden]{display:none}
+@media(min-width:900px){#series{grid-template-columns:repeat(4,1fr);grid-template-areas:"sp sp pr pr" "sp sp en hs" "sp sp . ."}#series .tg[data-g=Sprint]{grid-area:sp}#series .tg[data-g=Pro]{grid-area:pr}#series .tg[data-g=Enduro]{grid-area:en}#series .tg[data-g=HST]{grid-area:hs}}
 .tg{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:8px 10px 10px;background:var(--card);display:flex;flex-direction:column;gap:6px}
 .thead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:800 20px "Barlow Condensed",sans-serif;padding:4px 8px;border-radius:6px;min-height:36px}
 .thead small{font:500 13px Barlow,sans-serif;color:var(--mute)}
@@ -214,7 +215,7 @@ footer p{margin:6px 0;max-width:60ch}
 <script>
 {
 const UPDATED=window.SFC.UPDATED;
-const TYPES=[["Sprint","--sprint"],["Enduro","--enduro"],["HST","--hst"],["Pro","--pro"]];
+const TYPES=[["Sprint","--sprint"],["Pro","--pro"],["Enduro","--enduro"],["HST","--hst"]];
 const TYPEDESC={Sprint:"Sprint racing and festivals",Enduro:"Endurance racing",HST:"HPDE, track days, coaching",Pro:"Pro series, go spectate"};
 const FAM=window.SFC.FAM;
 const FULL=window.SFC.FULL;
@@ -255,11 +256,11 @@ let calY=dt(TODAY).getUTCFullYear(),calM=dt(TODAY).getUTCMonth(),selDay=null;
 
 const homeT=()=>F.home?TRACKS[F.home]:null;
 const dist=e=>{const h=homeT();return h?miles(h[0],h[1],e.lat,e.lon):null};
-const ORGS=["SCCA","NASA"],orgOf=sr=>ORGS.find(o=>sr===o||sr.startsWith(o+" "));
+const ORGS=["SCCA Regional","SCCA","NASA"],orgOf=sr=>ORGS.find(o=>sr===o||sr.startsWith(o+" ")),RGS=e=>e.region?e.region.split("/"):[];
 function seriesHit(e){const o=orgOf(e.series);if(!o)return F.series.has(e.series);
  const sel=[...F.series].filter(k=>orgOf(k.split("@")[0])===o);if(!sel.length)return false;
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
- return (!tiers.length||tiers.includes(e.series))&&(!areas.length||areas.includes(o+"@"+e.region))}
+ return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
  if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
@@ -273,22 +274,23 @@ const TAGS=["Simple Fun Cars","Sorta Fast Cars","Send For Checkers","Speed For C
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wi=(wi+1)%TAGS.length;const a=$("#w1");a.style.opacity=0;setTimeout(()=>{a.textContent=TAGS[wi];a.style.opacity=1},300)},2800);
 
 /* controls */
-const cnt={};const bump=k=>cnt[k]=(cnt[k]||0)+1;EV.forEach(e=>{bump(e.series);const o=orgOf(e.series);if(o&&e.region)bump(o+"@"+e.region)});
+const cnt={};const bump=k=>cnt[k]=(cnt[k]||0)+1;EV.forEach(e=>{bump(e.series);const o=orgOf(e.series);if(o)RGS(e).forEach(r=>bump(o+"@"+r))});
 const FAMTYPE={"IMSA":"Pro","SRO America":"Pro","Other pro":"Pro","Endurance":"Enduro","Sprint & club":"Sprint","HPDE & coaching":"HST"};
 const STYPE={};{const tally={};ALL.forEach(e=>{tally[e.series]=tally[e.series]||{};tally[e.series][e.type]=(tally[e.series][e.type]||0)+1});
  FAM.forEach(([f,l])=>l.forEach(sr=>{const t=tally[sr];STYPE[sr]=t?Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0]:FAMTYPE[f]}))}
 const tcnt={};EV.forEach(e=>tcnt[e.type]=(tcnt[e.type]||0)+1);
-const LABEL={"SCCA Hoosier":"Super Tour","SCCA Majors":"Majors Tour"};
+const LABEL={"SCCA Hoosier":"Super Tour","SCCA Majors":"Majors Tour","SCCA Runoffs":"Runoffs","SCCA Regional":"All regionals"},FAMLABEL={"Sprint & club":"Other club racing"};
 const schip=(sr,lab,tip)=>`<button class="chip sm${cnt[sr]?"":" none"}" data-s="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
-const areasOf=o=>[...new Set(EV.filter(e=>orgOf(e.series)===o&&e.region).map(e=>e.region))].sort();
+const areasOf=o=>[...new Set(EV.filter(e=>orgOf(e.series)===o).flatMap(RGS))].filter(r=>r!=="National").sort();
 const orgBlock=(o,list)=>{const tiers=list.filter(sr=>orgOf(sr)===o),ar=areasOf(o);
- if(o==="SCCA")return `<span class="sub">SCCA · tour</span>`+tiers.map(sr=>schip(sr)).join("")+`<span class="sub">SCCA · conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`)).join("");
- return `<span class="sub">NASA · region</span>`+(ar.length?ar.map(r=>schip("NASA@"+r,r,`NASA ${r} region`)).join(""):"")+`<span class="hint">More regions appear as their 2027 calendars post</span>`};
+ if(o==="SCCA")return `<span class="sub">SCCA · national tours</span>`+tiers.map(sr=>schip(sr)).join("")+`<span class="sub">SCCA · tour conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`)).join("");
+ if(o==="SCCA Regional")return `<span class="sub">SCCA · regionals by region</span>`+tiers.map(sr=>schip(sr)).join("")+ar.map(r=>schip("SCCA Regional@"+r,r,`SCCA ${r} Region regionals`)).join("");
+ return `<span class="sub">NASA · region</span>`+tiers.map(sr=>schip(sr,"All NASA")).join("")+ar.map(r=>schip("NASA@"+r,r,`NASA ${r} region (crossover weekends count for both regions)`)).join("")+`<span class="hint">More regions appear as their 2027 calendars post</span>`};
 $("#series").innerHTML=TYPES.map(([t,c])=>{const inT=FAM.map(([f,l])=>[f,l.filter(sr=>STYPE[sr]===t)]).filter(x=>x[1].length);
- const flat=inT.flatMap(x=>x[1]),orgsHere=ORGS.filter(o=>flat.some(sr=>orgOf(sr)===o)),rest=flat.filter(sr=>!orgOf(sr));
- const body=t==="Pro"?inT.map(([f,l])=>`<span class="sub">${esc(f)}</span>`+l.map(sr=>schip(sr)).join("")).join("")
-  :orgsHere.map(o=>orgBlock(o,flat)).join("")+(orgsHere.length&&rest.length?`<span class="sub">Other</span>`:"")+rest.map(sr=>schip(sr)).join("");
- return `<div class="tg" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${body}</div></div>`}).join("");
+ const flat=inT.flatMap(x=>x[1]),orgsHere=["SCCA","SCCA Regional","NASA"].filter(o=>flat.some(sr=>orgOf(sr)===o));
+ const fams=inT.map(([f,l])=>[f,l.filter(sr=>!orgOf(sr))]).filter(x=>x[1].length),labels=orgsHere.length+fams.length>1;
+ const body=orgsHere.map(o=>orgBlock(o,flat)).join("")+fams.map(([f,l])=>(labels?`<span class="sub">${esc(FAMLABEL[f]||f)}</span>`:"")+l.map(sr=>schip(sr)).join("")).join("");
+ return `<div class="tg" data-g="${t}" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${body}</div></div>`}).join("");
 const REGIONS=[["West",["CA","OR","WA","AZ","UT","NV","CO","NM","ID","MT"]],["Texas & Oklahoma",["TX","OK","LA","AR"]],["Midwest",["MN","WI","IL","IN","MI","OH","MO","KY","IA","KS","NE"]],["Southeast",["FL","GA","AL","SC","NC","TN","VA","MS"]],["Northeast & Canada",["NY","NJ","PA","CT","NH","MA","WV","MD","DE","VT","ME","RI","ON","QC"]]];
 const trcnt={};EV.forEach(e=>trcnt[e.track]=(trcnt[e.track]||0)+1);
 const REGT=REGIONS.map(([r,sts])=>[r,Object.keys(trcnt).filter(t=>sts.includes(TRACKS[t][2])).sort()]);
@@ -340,7 +342,7 @@ const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function card(e){const d=dist(e),live=e.s<=TODAY;return `<article class="ev${live?" live":""}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
  <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}</div>
- <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region)}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
+ <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
  <div class="acts"><a class="gcal" href="${gcal(e)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>
  <button class="star" data-star="${esc(e.id)}" aria-pressed="${stars.has(e.id)}" title="Save to my events" aria-label="Save to my events">${STAR}</button></div></article>`}
 
