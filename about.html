@@ -13,30 +13,47 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <title>About | SFC Garage</title>
-<meta name="description" content="Meet Brian Dombroski, the club racer and wrencher behind SFC Garage, and the cars in the garage.">
+<meta name="description" content="Meet Brian Dombroski, the club racer and wrencher behind SFC Garage: 13 seasons, 81 starts and 300+ hours of endurance racing, from WRL Miatas to the Mazda MX-5 Cup.">
 <style>
 .ab-hero{background:var(--y)}
-.ab-hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.ab-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
 .ab-hero h1{font-size:clamp(38px,5vw,60px)}
 .ab-hero p{font-size:19px;max-width:54ch}
-.photo{aspect-ratio:4/3;border-radius:16px;background:repeating-linear-gradient(-45deg,#141414 0 18px,#1f1f1f 18px 36px);color:#FFD21F;display:grid;place-items:center;text-align:center;padding:20px;font:600 18px "Barlow Condensed",sans-serif}
+.ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:16px;background:#1f1f1f}
+.ab-hero figure{margin:0;aspect-ratio:3/2}
+figure{margin:0;position:relative}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.stats{background:var(--k);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.stat b{display:block;font:italic 800 clamp(36px,4.4vw,54px)/1 "Barlow Condensed",sans-serif;color:var(--y)}
+.stat span{font-weight:600;font-size:15px;color:#d8d8d4}
 .story .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px 56px}
-.story h2,.garage h2,.tracks h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}
+.story h2,.gal h2,.hist h2,.old h2,.tracks h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}
 .story p{max-width:64ch}
 .facts{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;align-self:start}
 .facts dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
 .facts dt{font-weight:600}.facts dd{margin:0;color:#3a3a38}
-.garage{background:#fff}
-.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.car{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
-.car .photo{border-radius:0}
-.car .body{padding:20px 22px}
-.car h3{font-size:30px}
-.car .sub{color:var(--mute);font-weight:600;margin:2px 0 10px}
-.car ul{margin:0;padding-left:20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chips span{background:var(--k);color:var(--y);font-weight:600;border-radius:99px;padding:6px 14px}
-@media(max-width:860px){.ab-hero .wrap,.story .wrap,.cars{grid-template-columns:minmax(0,1fr)}}
+.facts h3{font-size:22px;margin:18px 0 8px}
+.facts ul{margin:0;padding-left:18px;color:#3a3a38}
+.tl{list-style:none;margin:22px 0 0;padding:0;border-left:4px solid var(--k)}
+.tl li{position:relative;padding:0 0 18px 22px}
+.tl li:before{content:"";position:absolute;left:-10px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--y);border:3px solid var(--k)}
+.tl b{font:italic 800 22px "Barlow Condensed",sans-serif;display:block}
+.gal{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:170px;gap:12px}
+.grid figure{overflow:hidden;border-radius:14px}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.grid figure:hover img{transform:scale(1.04)}
+.grid .w2{grid-column:span 2}.grid .w3{grid-column:span 3}.grid .w4{grid-column:span 4}.grid .h2{grid-row:span 2}
+.grid figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 12px 8px;color:#fff;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.credit{font-size:13px;color:var(--mute);margin-top:10px}
+.old .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.old figure{aspect-ratio:4/3}
+.old figure img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.tracks .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tracks .chips span{background:var(--k);color:var(--y);font-weight:600;border-radius:99px;padding:6px 14px}
+.tracks .chips span small{color:#fff;opacity:.7;margin-left:6px}
+@media(max-width:860px){.ab-hero .wrap,.story .wrap{grid-template-columns:minmax(0,1fr)}.stats .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.grid .w2,.grid .w3,.grid .w4{grid-column:span 2}.grid .h2{grid-row:span 2}.old .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -46,9 +63,20 @@
  <div class="wrap">
   <div>
    <h1>Hi, I'm Brian. I race cheap cars and fix them myself.</h1>
-   <p>SFC Garage is where I share what I've learned on track and in the garage, so your first track day goes better than mine did and your race car spends more time on track than on jack stands.</p>
+   <p>Thirteen seasons, seven different race cars and more than 300 hours of endurance racing, from a GP3 Miata in WRL to a full season of the Mazda MX-5 Cup. SFC Garage is where I share what I've learned, so your first track day goes better than mine did and your car spends more time on track than on jack stands.</p>
   </div>
-  <div class="photo" role="img" aria-label="Photo placeholder">Photo: you with the car in the paddock</div>
+  <figure><img class="ph" src="assets/about/hero-brian-indy.jpg" alt="Brian Dombroski smiling in the paddock at Indianapolis, 2026" width="1600" height="1067"></figure>
+ </div>
+</section>
+
+<section class="stats band" aria-label="Racing by the numbers">
+ <div class="wrap">
+  <div class="stat"><b>13</b><span>seasons (2014–2026)</span></div>
+  <div class="stat"><b>81</b><span>race starts</span></div>
+  <div class="stat"><b>9</b><span>class wins</span></div>
+  <div class="stat"><b>36</b><span>class podiums</span></div>
+  <div class="stat"><b>300+</b><span>hours of endurance racing</span></div>
+  <div class="stat"><b>17</b><span>tracks</span></div>
  </div>
 </section>
 
@@ -56,50 +84,74 @@
  <div class="wrap">
   <div>
    <h2>How I got here</h2>
-   <p>[How you got into racing: your first track day, what hooked you, and the year.] Since then I've done track days, NASA racing and MX-5 Cup, mostly in Miatas, at tracks like Hallett, Road Atlanta and Eagles Canyon.</p>
-   <p>I do my own wrenching. Some of it goes great. Some of it becomes content. Either way, I'd rather show you the real version (the budget, the broken parts, the lap that finally clicked) than a highlight reel.</p>
+   <p>It started in 2013 with Skip Barber's intro school at Laguna Seca and the advanced school at Road Atlanta, in Formula Skippys. A year later I was in WRL, racing a GP3 Miata and a Civic in 8-hour enduros at Hallett.</p>
+   <p>Endurance racing became home for most of a decade: 24-hour races at High Plains, a night race at Texas World Speedway, COTA, Road Atlanta, Heartland Park, Charlotte. Then Champcar and Lemons in whatever needed a driver (a Celica, an Escort, a Porsche 944), and sprint racing at Hallett with COMMA, in a Miata and a Legends car.</p>
+   <p>In 2025 I earned my SCCA competition license and won in T3 at Eagles Canyon and Hallett. In 2026 I ran the full Mazda MX-5 Cup season with Rocksteady Racing in the #40, from Daytona to Road Atlanta. That's a long way from a zip-tied bumper, and I still do my own wrenching.</p>
    <p>The name stands for Simple Fun Cars, because you don't need a big budget or a fast car to have a great time on track. You need seat time, a car you trust, and people around you who'll help. That's what SFC Garage is for, and it's why coaching and trackside support are next.</p>
+   <ol class="tl">
+    <li><b>2013 · Skip Barber</b>Intro school at Laguna Seca, advanced school at Road Atlanta.</li>
+    <li><b>2014–2021 · WRL endurance</b>GP3 Miata and Civic. Class wins in the 24 Hours at High Plains (2016, 2018), at Texas World Speedway (2015) and at Hallett (2020, 2021).</li>
+    <li><b>2018 · Instructor</b>MSA HPDE instructor certification.</li>
+    <li><b>2021–2025 · Champcar, Lemons, COMMA</b>Class win at Hallett in the Celica (Champcar 2023), Lemons in a 944, sprints in a Miata and a Legends car.</li>
+    <li><b>2025 · SCCA</b>Competition license. T3 wins at Eagles Canyon and Hallett.</li>
+    <li><b>2026 · Mazda MX-5 Cup</b>Full season with Rocksteady Racing, #40. Seven rounds, 14 races, best finish P17 at Mid-Ohio. Plus a COMMA STL win at Hallett.</li>
+   </ol>
   </div>
   <aside class="facts">
    <dl>
-    <dt>Home base</dt><dd>[Your city / region]</dd>
-    <dt>Racing</dt><dd>NASA, MX-5 Cup, track days</dd>
-    <dt>Driving since</dt><dd>[Year]</dd>
-    <dt>Best result</dt><dd>[A finish or lap time you're proud of]</dd>
-    <dt>Day job</dt><dd>[Optional]</dd>
+    <dt>Home base</dt><dd>Oklahoma City, OK</dd>
+    <dt>Home track</dt><dd>Hallett Motor Racing Circuit</dd>
+    <dt>Racing since</dt><dd>2014 (school in 2013)</dd>
+    <dt>Racing now</dt><dd>Mazda MX-5 Cup, SCCA, NASA, COMMA</dd>
+    <dt>Number</dt><dd>#40 (Rocksteady Racing)</dd>
    </dl>
+   <h3>Licenses and certs</h3>
+   <ul>
+    <li>SCCA competition license (2025)</li>
+    <li>COMMA license, Hallett (2022, 2024, 2025)</li>
+    <li>MSA HPDE instructor certification (2018)</li>
+    <li>Skip Barber Advanced School, Road Atlanta (2013)</li>
+    <li>Skip Barber Intro School, Laguna Seca (2013)</li>
+   </ul>
   </aside>
  </div>
 </section>
 
-<section class="garage band">
+<section class="gal band">
  <div class="wrap">
-  <h2>In the garage</h2>
-  <div class="cars">
-   <article class="car">
-    <div class="photo" role="img" aria-label="Photo placeholder">Photo: the Miata</div>
-    <div class="body">
-     <h3>The Miata</h3>
-     <div class="sub">[Year and generation, e.g. NB or ND]</div>
-     <ul><li>[Key mods: suspension, tires, safety gear]</li><li>[What you race it in]</li><li>[A story: best weekend, worst failure]</li></ul>
-    </div>
-   </article>
-   <article class="car">
-    <div class="photo" role="img" aria-label="Photo placeholder">Photo: the NSX</div>
-    <div class="body">
-     <h3>The NSX</h3>
-     <div class="sub">[Year and details]</div>
-     <ul><li>[What you do with it: track days, projects, weekend drives]</li><li>[What's been done to it]</li></ul>
-    </div>
-   </article>
+  <h2>2026: a season of MX-5 Cup</h2>
+  <div class="grid">
+   <figure class="w4 h2"><img src="assets/about/daytona-sunset.jpg" alt="The #40 Rocksteady Racing MX-5 at sunset on the Daytona banking" loading="lazy"><figcaption>Daytona</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/suited-daytona.jpg" alt="Brian in his Rocksteady Racing suit and helmet at Daytona" loading="lazy"><figcaption>Suited up, Daytona</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/stpete-tower.jpg" alt="The #40 passing the control tower at St. Petersburg" loading="lazy"><figcaption>St. Petersburg</figcaption></figure>
+   <figure class="w4 h2"><img src="assets/about/midohio-40.jpg" alt="The #40 MX-5 at speed at Mid-Ohio" loading="lazy"><figcaption>Mid-Ohio</figcaption></figure>
+   <figure class="w3 h2"><img src="assets/about/vir-pan.jpg" alt="Panning shot of the #40 at VIR" loading="lazy"><figcaption>VIR</figcaption></figure>
+   <figure class="w3 h2"><img src="assets/about/roadatlanta-battle.jpg" alt="The #40 battling a yellow MX-5 at Road Atlanta" loading="lazy"><figcaption>Road Atlanta</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/midohio-helmet.jpg" alt="Brian climbing into the car in his carbon helmet at Mid-Ohio" loading="lazy"><figcaption>Strapping in, Mid-Ohio</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/indy-pack.jpg" alt="The MX-5 Cup pack in front of the Indianapolis grandstands" loading="lazy"><figcaption>Indianapolis</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/midohio-pitwall.jpg" alt="Brian grinning on the pit wall at Mid-Ohio" loading="lazy"><figcaption>Pit wall, Mid-Ohio</figcaption></figure>
+  </div>
+  <p class="credit">2026 photos: Mazda MX-5 Cup and Rocksteady Racing event photographers.</p>
+ </div>
+</section>
+
+<section class="old band">
+ <div class="wrap">
+  <h2>The cheap-car years</h2>
+  <p style="max-width:64ch;margin-bottom:18px">Before the MX-5 Cup there were a lot of enduros in cars that cost less than a set of slicks. These are where most of the lessons (and most of the stories) came from.</p>
+  <div class="cols" id="oldcols">
+   <figure><img src="assets/about/wrl-podium.jpg" alt="WRL podium at Hallett" loading="lazy"><figcaption>WRL podium, Hallett</figcaption></figure>
+   <figure><img src="assets/about/celica-hallett.jpg" alt="The red Champcar Celica on track at Hallett" loading="lazy"><figcaption>Champcar Celica, Hallett</figcaption></figure>
+   <figure><img src="assets/about/miata-341.jpg" alt="The red #341 Miata at Hallett" loading="lazy"><figcaption>#341 Miata, COMMA at Hallett</figcaption></figure>
+   <figure><img src="assets/about/miata-celica-hallett.jpg" alt="The #341 Miata and the Celica on track together at Hallett" loading="lazy"><figcaption>Miata and Celica, Hallett</figcaption></figure>
   </div>
  </div>
 </section>
 
 <section class="tracks band">
  <div class="wrap">
-  <h2>Where you'll find me</h2>
-  <div class="chips"><span>Hallett</span><span>Road Atlanta</span><span>Eagles Canyon</span><span>[More tracks]</span></div>
+  <h2>Where I've raced</h2>
+  <div class="chips" id="trackchips"></div>
   <p style="margin-top:22px"><a class="btn" href="calendar.html">See what's coming up</a></p>
  </div>
 </section>
@@ -108,5 +160,13 @@
 <div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching and trackside support coming soon.</p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials"><a href="https://www.instagram.com/sfcbroski/" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a><a href="https://www.tiktok.com/@sfcbroski" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.8 2.4 4.6 5 4.8"/></svg>TikTok</a><a href="https://www.youtube.com/@sfcbroski" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>YouTube</a></div></div>
 </div></footer>
+<script>
+{
+const H=[[2014,"WRL","Hallett","Miata + Civic","GP3","Race 1 - 8hr - P5; Race 2 - 8hr - P6","Ran both cars",""],[2015,"WRL","MSR Houston","Miata","GP3","12hr - P9","",""],[2015,"WRL","Texas World Speedway","Miata","GP3","Race 1 - 7hr - P8; Race 2 (Night) - 7hr - P3; Race 3 - 7hr - P1","",""],[2015,"WRL","Hallett","Honda Civic","GP3","Race 1 - 8hr - P4; Race 2 - 7hr - P4","",""],[2016,"WRL","COTA","Miata","GP3","Race 1 - 8hr - P4; Race 2 - 8hr - P11","",""],[2016,"WRL","High Plains Raceway","Miata","GP3","24h - P1","",""],[2017,"WRL","Road Atlanta","Miata","GP3","Race 1 - 7hr - P5; Race 2 - 7hr - P7","",""],[2017,"WRL","Heartland Park","Miata","GP3","Race 1 - 8hr - P2; Race 2 - 7hr - P3","",""],[2017,"WRL","High Plains Raceway","Miata","GP3","24h - P2","",""],[2017,"WRL","Hallett","Honda Civic","GP3","Race 1 - 8hr - P5; Race 2 - 7hr - P5","",""],[2018,"WRL","High Plains Raceway","Miata","GP3","24hr - P1","",""],[2018,"WRL","Hallett","Miata","GP3","Race 1 - 8hr - DNF Mech; Race 2 - 8hr - P5","",""],[2019,"WRL","High Plains Raceway","Miata","GP3","24hr - DNF Mech","",""],[2020,"WRL","Hallett","Miata","GP3","Race 1 - 8hr - P1; Race 2 - 8hr - DNS","",""],[2021,"Champcar","Hallett","Ford Escort","B","Race 1 - 8hr - P5; Race 2 - 7hr - P4","",""],[2021,"WRL","Hallett","Miata","GP3","Race 1 - 8hr - P1; Race 2 - 8hr - P6","",""],[2022,"COMMA","Hallett","Miata","PA","Race 1 - P3; Race 2 - P3","Round 4",""],[2022,"Champcar","Hallett","Toyota Celica","B","Race 1 - 8hr - P3; Race 2 - P8","",""],[2022,"COMMA","Hallett","Miata","PA","Race 1 - P3; Race 2 - P3","Round 7",""],[2023,"Champcar","Hallett","Toyota Celica","B","Race 1 - 8hr - P1; Race 2 - 7hr - P2","",""],[2023,"Lemons","Hallett","Porsche 944","B","14hr - P5","",""],[2024,"WRL","Charlotte ROVAL","Miata","GP3","12hr - P2","",""],[2024,"COMMA","Hallett","Legends car","LO","R1 - P5","Round 7",""],[2025,"SCCA","Eagles Canyon","MX-5 Cup car","T3","R1 - P2, R2 - P1","","https://www.crbscca.com/staffAdmin/points/pointsReports/conferenceReport.php?conferenceID=6&action=View+Conference+Report"],[2025,"COMMA","Hallett","Legends car","LO","R1 - DNF (Mechanical), R2 - P6","Round 1","https://results.alphatiming.co.uk/hallett/c/4587"],[2025,"SCCA","Hallett","MX-5 Cup car","T3","R1 - P1, R2 - P2","","https://www.crbscca.com/staffAdmin/points/pointsReports/nationwideReport.php"],[2025,"COMMA","Hallett","Legends car","LO","R1 - DNF (Mechanical), R2 - P2","Round 2","https://results.alphatiming.co.uk/hallett/c/4587"],[2025,"SCCA","Mid-Ohio","MX-5 Cup car","T3","R1 - P3, R2 - P3","","https://www.crbscca.com/staffAdmin/points/pointsReports/nationwideReport.php"],[2025,"COMMA","Hallett","Legends car","LO","R1 - P5, R2 - P2","Round 3","https://results.alphatiming.co.uk/hallett/c/4587"],[2025,"Champcar","Ozarks","Miata","A","R1 - P3, R2 - DNF Mech","",""],[2025,"APEX","MSR Cresson","Miata","AE3","R1 - 3 hours - P2, R2 - 3 Hours - DNF","",""],[2025,"COMMA","Hallett","Legends car","LO","R1 - P4, R2 - P2","Round 6","https://results.alphatiming.co.uk/hallett/c/4587"],[2026,"Mazda MX-5 Cup","Daytona","MX-5 Cup car","MX-5 Cup","R1 - P33/45, R2 - P29/45","",""],[2026,"Mazda MX-5 Cup","St. Petersburg","MX-5 Cup car","MX-5 Cup","R1 - P24/40, R2 - P23/40","",""],[2026,"COMMA","Hallett","Miata","STL","R1 - P3, R2 - P3","Round 1",""],[2026,"COMMA","Hallett","Miata","STL","R1 - P3, R2 - P2","Round 2",""],[2026,"COMMA","Hallett","Miata","STL","R1 - P2, R2 - P1","Round 3",""],[2026,"Mazda MX-5 Cup","Mid-Ohio","MX-5 Cup car","MX-5 Cup","R1 - P30/38, R2 - P17/37","",""],[2026,"Mazda MX-5 Cup","Canadian Tire Motorsport Park","MX-5 Cup car","MX-5 Cup","R1 - P23/31, R2 - P20/30","",""],[2026,"Mazda MX-5 Cup","VIR","MX-5 Cup car","MX-5 Cup","R1 - P31/39, R2 - P29/39","",""],[2026,"Mazda MX-5 Cup","Indianapolis","MX-5 Cup car","MX-5 Cup","R1 - P24/31, R2 - P26/30","",""],[2026,"Mazda MX-5 Cup","Road Atlanta","MX-5 Cup car","MX-5 Cup","R1 - P25/31, R2 - P18/28","",""],[2026,"COMMA","Hallett","Miata","STL","R1 - P2, R2 - P2","Round 7",""],[2026,"NASA","Eagles Canyon","MX-5 Cup car","ST4","R1 - DNF, R2 - DNS, R3 - P4, R4 - P4","",""]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tc={};H.forEach(r=>tc[r[2]]=(tc[r[2]]||0)+1);
+document.getElementById("trackchips").innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([t,n])=>`<span>${esc(t)}<small>${n}×</small></span>`).join("");
+}
+</script>
 </body>
 </html>
