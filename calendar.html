@@ -352,19 +352,20 @@ const gcal=e=>{const d=x=>{const D=dt(x);return D.getUTCFullYear()+String(D.getU
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(label(e)+" at "+e.track)+"&dates="+d(e.s)+"/"+d(e.e+1)+"&location="+encodeURIComponent(e.track+", "+e.st)+"&details="+encodeURIComponent((FULL[e.series]||e.series)+"\n"+e.type+(e.fmt?" · "+e.fmt:"")+(e.note?"\n"+e.note:"")+"\nFound on the SFC Garage track calendar. Confirm dates with the organizer.")};
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
-function card(e){const d=dist(e),live=e.s<=TODAY;return `<article class="ev${live?" live":""}" style="--c:var(${e.cv})">
+function card(e){const d=dist(e),live=e.s<=TODAY;return `<article class="ev${live?" live":""}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
  <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}</div>
  <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
  <div class="acts"><a class="gcal" href="${gcal(e)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>
  <button class="star" data-star="${esc(e.id)}" aria-pressed="${stars.has(e.id)}" title="Save to my events" aria-label="Save to my events">${STAR}</button></div></article>`}
 
-function listView(L){if(!L.length)return empty();const g=new Map();L.forEach(e=>{const k=monday(Math.max(e.s,monday(TODAY)));if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+function listView(L){if(!L.length)return empty();const g=new Map(),M0=monday(TODAY),M1=M0+7;
+ L.forEach(e=>{const s=Math.max(e.s,M0),w=monday(s),D=dt(s);const k=w===M0?"w0":w===M1?"w1":"m"+D.getUTCFullYear()+"-"+String(D.getUTCMonth()).padStart(2,"0");if(!g.has(k))g.set(k,{s,a:[]});g.get(k).a.push(e)});
  let lastY=yearOf(TODAY);
  return `<div class="count">${L.length} upcoming events${F.tracks.size?` at ${esc(F.tracks.size>3?F.tracks.size+" tracks":[...F.tracks].join(", "))} <button class="chip" data-cleartrack>Clear tracks ✕</button>`:""}</div>`+
- [...g].map(([k,a])=>{const y=yearOf(k+6);const yh=y!==lastY?`<div class="yr cond">${y}</div>`:"";lastY=y;
-  const lbl=k===monday(TODAY)?"This week":k===monday(TODAY)+7?"Next week":`Week of ${MON[dt(k).getUTCMonth()]} ${dt(k).getUTCDate()}`;
-  return `${yh}<h2 class="wk cond" id="w${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}</small></h2>${a.map(card).join("")}`}).join("")}
+ [...g].map(([k,{s,a}])=>{const D=dt(s),y=k[0]==="m"?D.getUTCFullYear():yearOf(s+6);const yh=y!==lastY&&k[0]==="m"?`<div class="yr cond">${y}</div>`:"";if(k[0]==="m")lastY=y;
+  const lbl=k==="w0"?"This week":k==="w1"?"Next week":MONL[D.getUTCMonth()];
+  return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}</small></h2>${a.map(card).join("")}`}).join("")}
 function empty(){return `<div class="empty"><h2 class="cond">No upcoming events match</h2><p>Loosen a filter or <button class="btn ghost" data-reset>reset everything</button></p></div>`}
 
 function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),lead=dt(first).getUTCDay();
@@ -421,7 +422,7 @@ $("#view").addEventListener("mousemove",e=>{const p=e.target.closest(".pin"),tip
  const r=$("#map").getBoundingClientRect();tip.textContent=p.dataset.tip;tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.style.display="block"});
 $("#ssvg").addEventListener("click",e=>{const r=e.target.closest("[data-wk]");if(!r)return;const k=+r.dataset.wk;
  if(view!=="list"){location.hash="list";setTimeout(()=>jump(k),50)}else jump(k)});
-function jump(k){const all=[...document.querySelectorAll(".wk[id]")];const el=all.find(h=>+h.id.slice(1)>=k)||all[all.length-1];if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else toast("No events that week")}
+function jump(k){const all=[...document.querySelectorAll("article.ev[data-sd]")];const i=all.findIndex(a=>+a.dataset.sd>=k);let el=i<0?null:all[i];if(el){const p=el.previousElementSibling;if(p&&p.matches("h2.wk"))el=p}if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else toast("No events that week")}
 $("#ftnote").textContent=`${EV.length} upcoming events across ${new Set(EV.map(e=>e.series)).size} series and ${new Set(EV.map(e=>e.track)).size} tracks. Schedules last checked ${UPDATED}. Past events drop off automatically.`;
 $("#upd").textContent=`Rolling 12 months · updated ${UPDATED}`;
 try{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h]){F.home=h;$("#home").value=h}}catch(e){}
