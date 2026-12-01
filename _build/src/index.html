@@ -74,7 +74,8 @@
   <div>
    <span class="pill">Coming soon</span>
    <h2>Coaching and trackside support</h2>
-   <p>One-on-one coaching and an extra set of hands in the paddock for your race weekend. It isn't open yet. Follow along on social to be first to hear when it is.</p>
+   <p>One-on-one coaching and an extra set of hands in the paddock for your race weekend. It isn't open yet. {{IF_COACH}}Join the interest list to hear first, and tell me what would help you most.{{/IF_COACH}}{{IF_NOCOACH}}Follow along on social to be first to hear when it is.{{/IF_NOCOACH}}</p>
+{{IF_COACH}}   <p style="margin-top:18px"><a class="btn" href="coaching.html#join">Join the interest list</a></p>{{/IF_COACH}}
   </div>
   <div class="socials">{{SOCIALS}}</div>
  </div>

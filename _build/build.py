@@ -17,19 +17,26 @@ YT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
 SOCIALS=(f'<a href="https://www.instagram.com/sfcbroski/" rel="noopener">{IG}Instagram</a>'
          f'<a href="https://www.tiktok.com/@sfcbroski" rel="noopener">{TT}TikTok</a>'
          f'<a href="https://www.youtube.com/@sfcbroski" rel="noopener">{YT}YouTube</a>')
+FORM_ENDPOINT='https://formspree.io/f/REPLACE_ME'  # Formspree form endpoint for the coaching interest list
+COACH_READY='REPLACE_ME' not in FORM_ENDPOINT
+import re as _re
 def nav(cur):
-    items=[('home','index.html','Home'),('calendar','calendar.html','Track calendar'),('about','about.html','About')]
+    items=[('home','index.html','Home'),('calendar','calendar.html','Track calendar'),*([('coaching','coaching.html','Coaching')] if COACH_READY else []),('about','about.html','About')]
     links=''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
     return f'<header class="site-head"><div class="wrap"><a class="logo" href="index.html" aria-label="SFC Garage home"><img src="assets/logo-reversed.svg" alt="SFC Garage"></a><nav class="site-nav" aria-label="Main">{links}</nav></div></header>'
 FOOT=f'''<footer class="site-foot"><div class="wrap">
-<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching and trackside support coming soon.</p></div>
+<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching and trackside support coming soon.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Get on the list</a>.{{{{/IF_COACH}}}}</p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials">{SOCIALS}</div></div>
 </div></footer>'''
 for f in os.listdir(os.path.join(HERE,'src')):
+    if f=='coaching.html' and not COACH_READY: continue
     s=open(os.path.join(HERE,'src',f)).read()
-    for k in ['home','calendar','about','none']:
+    for k in ['home','calendar','coaching','about','none']:
         s=s.replace('{{NAV:'+k+'}}',nav(k))
-    s=s.replace('{{HEAD}}',HEAD).replace('{{FOOT}}',FOOT).replace('{{SOCIALS}}',SOCIALS)
+    s=s.replace('{{FOOT}}',FOOT)
+    s=_re.sub(r'\{\{IF_COACH\}\}(.*?)\{\{/IF_COACH\}\}',lambda m:m.group(1) if COACH_READY else '',s,flags=_re.S)
+    s=_re.sub(r'\{\{IF_NOCOACH\}\}(.*?)\{\{/IF_NOCOACH\}\}',lambda m:'' if COACH_READY else m.group(1),s,flags=_re.S)
+    s=s.replace('{{FORM_ENDPOINT}}',FORM_ENDPOINT).replace('{{HEAD}}',HEAD).replace('{{FOOT}}',FOOT).replace('{{SOCIALS}}',SOCIALS)
     assert '{{' not in s.replace('{{p.','').replace('{{ ',''), f
     open(os.path.join(HERE,'..',f),'w').write(s)
 print('built',os.listdir(os.path.join(HERE,'src')))

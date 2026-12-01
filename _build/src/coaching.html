@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>Coaching | SFC Garage</title>
+<meta name="description" content="Coaching and trackside support from SFC Garage are on the way. Join the interest list to hear first and help shape what gets offered.">
+<style>
+.co-hero{background:var(--y)}
+.co-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.co-hero h1{font-size:clamp(38px,5vw,60px)}
+.co-hero p{font-size:19px;max-width:54ch}
+.co-hero img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;display:block}
+.pill{display:inline-block;background:var(--k);color:var(--y);font-weight:700;border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:12px}
+.offer .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.offer h2,.join h2{font-size:clamp(30px,3.6vw,42px)}
+.card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--k);border-radius:14px;padding:20px 22px}
+.card h3{font-size:26px;margin-bottom:6px}
+.card p{margin:0;color:#3a3a38}
+.join{background:#fff}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 56px;align-items:start}
+.join ul{padding-left:20px}
+form{display:grid;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label,legend{font-weight:600;display:block;margin-bottom:6px}
+label small,legend small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=email],select,textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #bdbab1;border-radius:8px;background:#fff;color:var(--ink);min-height:46px}
+textarea{min-height:96px;resize:vertical}
+fieldset{border:0;padding:0;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{font-weight:500;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #bdbab1;border-radius:99px;padding:6px 14px;margin:0;cursor:pointer}
+.checks input{accent-color:var(--k);width:18px;height:18px}
+.hp{position:absolute;left:-9999px}
+.msg{border-radius:10px;padding:14px 16px;font-weight:600}
+.msg.ok{background:#e4f5e8;border:1px solid #9bd3a8}
+.msg.err{background:#fbe4e1;border:1px solid #eab0a8}
+.fine{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:860px){.co-hero .wrap,.join .wrap,.offer .cards{grid-template-columns:minmax(0,1fr)}.f2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+{{NAV:coaching}}
+<main>
+<section class="co-hero band">
+ <div class="wrap">
+  <div>
+   <span class="pill">Coming soon</span>
+   <h1>Coaching and trackside support</h1>
+   <p>One-on-one help for your first track day or your next race weekend, from an MSA-certified HPDE instructor with 13 seasons of club and endurance racing. It isn't open yet. Join the list to hear first, and tell me what would actually help you.</p>
+   <p style="margin-top:22px"><a class="btn" href="#join">Join the interest list</a></p>
+  </div>
+  <img src="assets/about/midohio-pitwall.jpg" alt="Brian smiling on the pit wall at Mid-Ohio" style="aspect-ratio:4/3;object-position:50% 25%">
+ </div>
+</section>
+
+<section class="offer band">
+ <div class="wrap">
+  <h2>What I'm planning</h2>
+  <p style="max-width:64ch">Nothing is set in stone. What people ask for on the list will decide what launches first.</p>
+  <div class="cards">
+   <div class="card"><h3>Track day coaching</h3><p>Ride-alongs and in-car coaching at HPDE days, from your first session to your first time in the advanced group.</p></div>
+   <div class="card"><h3>Data and video review</h3><p>Send your onboard video or data logs and get a lap-by-lap breakdown of where the time is, without needing to be at the track together.</p></div>
+   <div class="card"><h3>Trackside support</h3><p>An extra set of hands for your race weekend: tire pressures, fuel, spares, a second opinion on setup, and someone watching your laps.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="join band" id="join">
+ <div class="wrap">
+  <div>
+   <h2>Get on the list</h2>
+   <p>Add your name and I'll email you when coaching and trackside support open, before anyone else hears about it. You might also get one or two short questions about what you'd want.</p>
+   <ul>
+    <li>No spam, and no sharing your info with anyone.</li>
+    <li>Only emails about SFC Garage coaching and support.</li>
+    <li>Want off the list? Reply to any email and say so.</li>
+   </ul>
+  </div>
+  <form id="interest" action="{{FORM_ENDPOINT}}" method="POST" novalidate>
+   <div class="f2">
+    <div><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+    <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+   </div>
+   <div class="f2">
+    <div><label for="f-level">Where are you now?</label>
+     <select id="f-level" name="experience">
+      <option value="">Pick one</option>
+      <option>Haven't done a track day yet</option>
+      <option>A few track days (novice / intermediate HPDE)</option>
+      <option>Advanced HPDE or time trial</option>
+      <option>Club racer (wheel-to-wheel)</option>
+      <option>Endurance racer / team</option>
+      <option>Pro or pro-am</option>
+     </select></div>
+    <div><label for="f-track">Home track or region <small>(optional)</small></label><input id="f-track" name="home_track" type="text" placeholder="e.g. Hallett, Eagles Canyon, Texas"></div>
+   </div>
+   <fieldset>
+    <legend>What would you be interested in? <small>(pick any)</small></legend>
+    <div class="checks">
+     <label><input type="checkbox" name="interests" value="Track day coaching">Track day coaching</label>
+     <label><input type="checkbox" name="interests" value="Race weekend coaching">Race weekend coaching</label>
+     <label><input type="checkbox" name="interests" value="Data and video review">Data and video review</label>
+     <label><input type="checkbox" name="interests" value="Trackside support">Trackside support</label>
+     <label><input type="checkbox" name="interests" value="Just keep me posted">Just keep me posted</label>
+    </div>
+   </fieldset>
+   <div><label for="f-car">What do you drive on track? <small>(optional)</small></label><input id="f-car" name="car" type="text" placeholder="e.g. NB Miata, BRZ, nothing yet"></div>
+   <div><label for="f-msg">Anything else? <small>(optional)</small></label><textarea id="f-msg" name="message" placeholder="Goals, questions, what you're stuck on"></textarea></div>
+   <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <input type="hidden" name="_subject" value="SFC Garage coaching interest">
+   <div id="f-status" role="status" aria-live="polite"></div>
+   <div><button class="btn" type="submit">Add me to the list</button></div>
+   <p class="fine">Sign-ups are handled by Formspree and go straight to Brian's inbox.</p>
+  </form>
+ </div>
+</section>
+</main>
+{{FOOT}}
+<script>
+{
+const f=document.getElementById('interest'),st=document.getElementById('f-status');
+f.addEventListener('submit',async e=>{
+ e.preventDefault();st.innerHTML='';
+ const E=f.elements,name=E['name'].value.trim(),email=E['email'].value.trim();
+ if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){st.innerHTML='<div class="msg err">Add your name and a valid email so I can reach you.</div>';(name?E['email']:E['name']).focus();return}
+ const b=f.querySelector('button');b.disabled=true;b.textContent='Sending…';
+ try{
+  const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+  if(!r.ok)throw 0;
+  f.reset();st.innerHTML='<div class="msg ok">You\'re on the list. Thanks! I\'ll be in touch when coaching opens.</div>';
+ }catch(_){st.innerHTML='<div class="msg err">That didn\'t go through. Try again in a minute, or message @sfcbroski on Instagram.</div>'}
+ b.disabled=false;b.textContent='Add me to the list';
+});
+}
+</script>
+</body>
+</html>
