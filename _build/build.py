@@ -25,7 +25,7 @@ def nav(cur):
     links=''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
     return f'<header class="site-head"><div class="wrap"><a class="logo" href="index.html" aria-label="SFC Garage home"><img src="assets/logo-reversed.svg" alt="SFC Garage"></a><nav class="site-nav" aria-label="Main">{links}</nav></div></header>'
 FOOT=f'''<footer class="site-foot"><div class="wrap">
-<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching and trackside support coming soon.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Get on the list</a>.{{{{/IF_COACH}}}}</p></div>
+<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching is up next.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Get on the list</a>.{{{{/IF_COACH}}}} Trackside support comes later.</p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials">{SOCIALS}</div></div>
 </div></footer>'''
 for f in os.listdir(os.path.join(HERE,'src')):
