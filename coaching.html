@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <title>Coaching | SFC Garage</title>
-<meta name="description" content="Coaching from SFC Garage is up next, with trackside support after that. Join the interest list to hear first and help shape what gets offered.">
+<meta name="description" content="One-on-one track day and race coaching from Brian Dombroski, an MSA-certified HPDE instructor with 13 seasons of club and endurance racing. Request coaching from SFC Garage.">
 <style>
 .co-hero{background:var(--y)}
 .co-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
@@ -55,10 +55,10 @@ fieldset{border:0;padding:0;margin:0}
 <section class="co-hero band">
  <div class="wrap">
   <div>
-   <span class="pill">Up next</span>
+   <span class="pill">Now booking</span>
    <h1>Coaching</h1>
-   <p>One-on-one help for your first track day or your next race weekend, from an MSA-certified HPDE instructor with 13 seasons of club and endurance racing. It isn't open yet. Join the list to hear first, and tell me what would actually help you. Trackside support comes after that.</p>
-   <p style="margin-top:22px"><a class="btn" href="#join">Join the interest list</a></p>
+   <p>One-on-one help for your first track day or your next race weekend, from an MSA-certified HPDE instructor with 13 seasons of club and endurance racing. Tell me about you, your car and where you're headed, and I'll get back to you with availability and pricing.</p>
+   <p style="margin-top:22px"><a class="btn" href="#join">Request coaching</a></p>
   </div>
   <img src="assets/about/midohio-pitwall.jpg" alt="Brian smiling on the pit wall at Mid-Ohio" style="aspect-ratio:4/3;object-position:50% 25%">
  </div>
@@ -66,12 +66,12 @@ fieldset{border:0;padding:0;margin:0}
 
 <section class="offer band">
  <div class="wrap">
-  <h2>What I'm planning</h2>
-  <p style="max-width:64ch">Coaching launches first. Nothing is set in stone, and what people ask for on the list will shape it.</p>
+  <h2>How I can help</h2>
+  <p style="max-width:64ch">Every driver is different, so coaching is built around where you are and what you want out of the weekend.</p>
   <div class="cards">
    <div class="card"><h3>Track day coaching</h3><p>Ride-alongs and in-car coaching at HPDE days, from your first session to your first time in the advanced group.</p></div>
    <div class="card"><h3>Data and video review</h3><p>Send your onboard video or data logs and get a lap-by-lap breakdown of where the time is, without needing to be at the track together.</p></div>
-   <div class="card later"><span class="tag">Later</span><h3>Trackside support</h3><p>An extra set of hands for your race weekend: tire pressures, fuel, spares, a second opinion on setup, and someone watching your laps.</p></div>
+   <div class="card later"><span class="tag">Coming later</span><h3>Trackside support</h3><p>An extra set of hands for your race weekend: tire pressures, fuel, spares, a second opinion on setup, and someone watching your laps.</p></div>
   </div>
  </div>
 </section>
@@ -79,12 +79,12 @@ fieldset{border:0;padding:0;margin:0}
 <section class="join band" id="join">
  <div class="wrap">
   <div>
-   <h2>Get on the list</h2>
-   <p>Add your name and I'll email you when coaching opens, before anyone else hears about it. Tick trackside support below and I'll let you know when that's ready too. You might also get one or two short questions about what you'd want.</p>
+   <h2>Request coaching</h2>
+   <p>Tell me a bit about you, your car and the event you have in mind. I'll reply by email with availability and pricing, usually within a couple of days.</p>
    <ul>
-    <li>No spam, and no sharing your info with anyone.</li>
-    <li>Only emails about SFC Garage coaching and support.</li>
-    <li>Want off the list? Reply to any email and say so.</li>
+    <li>No obligation: this just starts the conversation.</li>
+    <li>Not sure what you need? Say so, and we'll figure it out.</li>
+    <li>Your info stays with me. No spam, no sharing.</li>
    </ul>
   </div>
   <form id="interest" action="https://formspree.io/f/mjywnwby" method="POST" novalidate>
@@ -106,28 +106,27 @@ fieldset{border:0;padding:0;margin:0}
     <div><label for="f-track">Home track or region <small>(optional)</small></label><input id="f-track" name="home_track" type="text" placeholder="e.g. Hallett, Eagles Canyon, Texas"></div>
    </div>
    <fieldset>
-    <legend>What would you be interested in? <small>(pick any)</small></legend>
+    <legend>What are you looking for? <small>(pick any)</small></legend>
     <div class="checks">
      <label><input type="checkbox" name="interests" value="Track day coaching">Track day coaching</label>
      <label><input type="checkbox" name="interests" value="Race weekend coaching">Race weekend coaching</label>
      <label><input type="checkbox" name="interests" value="Data and video review">Data and video review</label>
      <label><input type="checkbox" name="interests" value="Trackside support (later)">Trackside support (later)</label>
-     <label><input type="checkbox" name="interests" value="Just keep me posted">Just keep me posted</label>
     </div>
    </fieldset>
-   <div><label for="f-car">What do you drive on track? <small>(optional)</small></label><input id="f-car" name="car" type="text" placeholder="e.g. NB Miata, BRZ, nothing yet"></div>
+   <div class="f2"><div><label for="f-car">Your track car <small>(optional)</small></label><input id="f-car" name="car" type="text" placeholder="e.g. NB Miata, BRZ, nothing yet"></div><div><label for="f-event">Event or dates <small>(optional)</small></label><input id="f-event" name="event" type="text" placeholder="e.g. Hallett HPDE, March 2027"></div></div>
    <div><label for="f-msg">Anything else? <small>(optional)</small></label><textarea id="f-msg" name="message" placeholder="Goals, questions, what you're stuck on"></textarea></div>
    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-   <input type="hidden" name="_subject" value="SFC Garage coaching interest">
+   <input type="hidden" name="_subject" value="SFC Garage coaching request">
    <div id="f-status" role="status" aria-live="polite"></div>
-   <div><button class="btn" type="submit">Add me to the list</button></div>
-   <p class="fine">Sign-ups are handled by Formspree and go straight to Brian's inbox.</p>
+   <div><button class="btn" type="submit">Send request</button></div>
+   <p class="fine">Requests are sent securely through Formspree straight to Brian's inbox.</p>
   </form>
  </div>
 </section>
 </main>
 <footer class="site-foot"><div class="wrap">
-<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Coaching is up next. <a href="coaching.html" style="color:var(--y)">Get on the list</a>. Trackside support comes later.</p></div>
+<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p>Now booking one-on-one coaching. <a href="coaching.html" style="color:var(--y)">Request coaching</a>. Trackside support coming later.</p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials"><a href="https://www.instagram.com/sfcbroski/" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a><a href="https://www.tiktok.com/@sfcbroski" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.8 2.4 4.6 5 4.8"/></svg>TikTok</a><a href="https://www.youtube.com/@sfcbroski" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>YouTube</a></div></div>
 </div></footer>
 <script>
@@ -141,9 +140,9 @@ f.addEventListener('submit',async e=>{
  try{
   const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
   if(!r.ok)throw 0;
-  f.reset();st.innerHTML='<div class="msg ok">You\'re on the list. Thanks! I\'ll be in touch when coaching opens.</div>';
+  f.reset();st.innerHTML='<div class="msg ok">Got it, thanks! I\'ll get back to you by email soon.</div>';
  }catch(_){st.innerHTML='<div class="msg err">That didn\'t go through. Try again in a minute, or message @sfcbroski on Instagram.</div>'}
- b.disabled=false;b.textContent='Add me to the list';
+ b.disabled=false;b.textContent='Send request';
 });
 }
 </script>
