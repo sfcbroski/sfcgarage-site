@@ -17,7 +17,7 @@ YT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
 SOCIALS=(f'<a href="https://www.instagram.com/sfcbroski/" rel="noopener">{IG}Instagram</a>'
          f'<a href="https://www.tiktok.com/@sfcbroski" rel="noopener">{TT}TikTok</a>'
          f'<a href="https://www.youtube.com/@sfcbroski" rel="noopener">{YT}YouTube</a>')
-FORM_ENDPOINT='https://formspree.io/f/REPLACE_ME'  # Formspree form endpoint for the coaching interest list
+FORM_ENDPOINT='https://formspree.io/f/mjywnwby'  # Formspree form endpoint for the coaching interest list
 COACH_READY='REPLACE_ME' not in FORM_ENDPOINT
 import re as _re
 def nav(cur):
