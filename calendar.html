@@ -87,6 +87,21 @@ main{padding:18px max(4vw,16px) 40px}
 .fhead:focus-visible{outline:3px solid var(--red)}
 .chip.sm{height:32px;font-size:14px;padding:0 10px}.chip small{margin-left:6px;font-size:12px;opacity:.65}
 .chip.none{opacity:.55;border-style:dashed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 16px;height:36px;display:flex;align-items:center;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.tgroups{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;width:100%}
+.tgroups[hidden]{display:none}
+.tg{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:8px 10px 10px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.thead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:800 20px "Barlow Condensed",sans-serif;padding:4px 8px;border-radius:6px;min-height:36px}
+.thead small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.thead:hover{background:var(--bg)}
+.thead[aria-pressed=true]{background:var(--c);color:#fff}.thead[aria-pressed=true] small{color:#fff}
+.thead:focus-visible{outline:3px solid var(--red)}
+.chips2{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chips2 .sub{width:100%;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
+.tg .chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .pill.dark{background:var(--yi);color:var(--y)}
 .upd{font-weight:600;font-size:15px;margin-top:4px}
 .day.gone{opacity:.45}
@@ -184,8 +199,8 @@ footer p{margin:6px 0;max-width:60ch}
    </nav>
    <button class="chip more" id="moreBtn" aria-expanded="false">Filters</button>
   </div>
-  <div class="row"><div class="chips" id="types" aria-label="Event type"></div></div>
-  <div class="row adv" id="adv1"><div class="fams" id="series" aria-label="Series"></div></div>
+  <div class="row adv" id="adv0"><span class="lbl">Filter by</span><div class="seg" role="group" aria-label="Filter by"><button type="button" data-mode="series" aria-pressed="true">Series</button><button type="button" data-mode="tracks" aria-pressed="false">Track</button></div><button class="chip" id="clearPick" hidden>Clear picks ✕</button></div>
+  <div class="row adv" id="adv1"><div class="tgroups" id="series" aria-label="Series by event type"></div><div class="tgroups" id="tracks" aria-label="Tracks by region" hidden></div></div>
   <div class="row adv" id="adv2">
    <span class="lbl">Home</span>
    <select id="home" aria-label="Home track"><option value="">Anywhere</option></select>
@@ -212,8 +227,8 @@ footer p{margin:6px 0;max-width:60ch}
 <script>
 {
 const UPDATED=window.SFC.UPDATED;
-const TYPES=[["Enduro","--enduro"],["HST","--hst"],["Pro","--pro"],["Sprint","--sprint"],["Sprint+Enduro","--se"]];
-const TYPEDESC={Enduro:"Endurance racing",HST:"HPDE / track day / coaching",Pro:"Pro series, go spectate",Sprint:"Sprint racing and festivals","Sprint+Enduro":"Sprint + enduro weekend"};
+const TYPES=[["Sprint","--sprint"],["Enduro","--enduro"],["HST","--hst"],["Pro","--pro"]];
+const TYPEDESC={Sprint:"Sprint racing and festivals",Enduro:"Endurance racing",HST:"HPDE, track days, coaching",Pro:"Pro series, go spectate"};
 const FAM=window.SFC.FAM;
 const FULL=window.SFC.FULL;
 const FAMOF={};FAM.forEach(([f,l])=>l.forEach(s=>FAMOF[s]=f));
@@ -245,7 +260,7 @@ const PROJ=(()=>{const r=Math.PI/180,p0=29.5*r,p1=45.5*r,n=(Math.sin(p0)+Math.si
 
 let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem("sfc-stars-v2")||"[]"))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem("sfc-stars-v2",JSON.stringify([...stars]))}catch(e){}};
-const F={q:"",types:new Set(),series:new Set(),home:"",rad:0,region:"",star:false,track:""};
+const F={q:"",types:new Set(),series:new Set(),home:"",rad:0,region:"",star:false,tracks:new Set()};
 const monday=d=>d-((dt(d).getUTCDay()+6)%7);
 const firstMonth=Date.UTC(dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth(),1)/MS;
 const lastEvent=Math.max(TODAY,...EV.map(e=>e.e));
@@ -254,10 +269,9 @@ let calY=dt(TODAY).getUTCFullYear(),calM=dt(TODAY).getUTCMonth(),selDay=null;
 const homeT=()=>F.home?TRACKS[F.home]:null;
 const dist=e=>{const h=homeT();return h?miles(h[0],h[1],e.lat,e.lon):null};
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
- if(F.types.size&&!F.types.has(e.type))return false;
- if(F.series.size&&!F.series.has(e.series))return false;
+ if((F.types.size||F.series.size)&&!(F.types.has(e.type)||F.series.has(e.series)))return false;
  if(F.region&&e.region!==F.region)return false;
- if(F.track&&e.track!==F.track)return false;
+ if(F.tracks.size&&!F.tracks.has(e.track))return false;
  if(F.star&&!stars.has(e.id))return false;
  if(F.home&&F.rad&&dist(e)>F.rad)return false;
  if(q&&!(e.series+" "+(FULL[e.series]||"")+" "+e.fam+" "+e.track+" "+e.st+" "+e.type+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
@@ -269,26 +283,45 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wi=(
 
 /* controls */
 const cnt={};EV.forEach(e=>cnt[e.series]=(cnt[e.series]||0)+1);
-$("#types").innerHTML=TYPES.map(([t,c])=>`<button class="chip" data-t="${t}" aria-pressed="false" title="${TYPEDESC[t]}"><i class="dot" style="background:var(${c})"></i>${t}</button>`).join("");
-$("#series").innerHTML=FAM.map(([f,l])=>`<div class="fam"><button class="fhead" data-f="${esc(f)}" aria-pressed="false" title="Select all ${esc(f)} series">${esc(f)}</button>${l.map(s=>`<button class="chip sm${cnt[s]?"":" none"}" data-s="${esc(s)}" aria-pressed="false" title="${esc(FULL[s]||s)}">${esc(s)}<small>${cnt[s]||"TBA"}</small></button>`).join("")}</div>`).join("");
+const FAMTYPE={"IMSA":"Pro","SRO America":"Pro","Other pro":"Pro","Endurance":"Enduro","Sprint & club":"Sprint","HPDE & coaching":"HST"};
+const STYPE={};{const tally={};ALL.forEach(e=>{tally[e.series]=tally[e.series]||{};tally[e.series][e.type]=(tally[e.series][e.type]||0)+1});
+ FAM.forEach(([f,l])=>l.forEach(sr=>{const t=tally[sr];STYPE[sr]=t?Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0]:FAMTYPE[f]}))}
+const tcnt={};EV.forEach(e=>tcnt[e.type]=(tcnt[e.type]||0)+1);
+const schip=sr=>`<button class="chip sm${cnt[sr]?"":" none"}" data-s="${esc(sr)}" aria-pressed="false" title="${esc(FULL[sr]||sr)}">${esc(sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
+$("#series").innerHTML=TYPES.map(([t,c])=>{const inT=FAM.map(([f,l])=>[f,l.filter(sr=>STYPE[sr]===t)]).filter(x=>x[1].length);
+ const body=t==="Pro"?inT.map(([f,l])=>`<span class="sub">${esc(f)}</span>`+l.map(schip).join("")).join(""):inT.flatMap(x=>x[1]).map(schip).join("");
+ return `<div class="tg" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${body}</div></div>`}).join("");
+const REGIONS=[["West",["CA","OR","WA","AZ","UT","NV","CO","NM","ID","MT"]],["Texas & Oklahoma",["TX","OK","LA","AR"]],["Midwest",["MN","WI","IL","IN","MI","OH","MO","KY","IA","KS","NE"]],["Southeast",["FL","GA","AL","SC","NC","TN","VA","MS"]],["Northeast & Canada",["NY","NJ","PA","CT","NH","MA","WV","MD","DE","VT","ME","RI","ON","QC"]]];
+const trcnt={};EV.forEach(e=>trcnt[e.track]=(trcnt[e.track]||0)+1);
+const REGT=REGIONS.map(([r,sts])=>[r,Object.keys(trcnt).filter(t=>sts.includes(TRACKS[t][2])).sort()]);
+{const placed=new Set(REGT.flatMap(x=>x[1]));const rest=Object.keys(trcnt).filter(t=>!placed.has(t)).sort();if(rest.length)REGT.push(["Other",rest])}
+$("#tracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<div class="tg" style="--c:#141414"><button class="thead" data-rg="${esc(r)}" aria-pressed="false" title="Pick every track in ${esc(r)}">${esc(r)}<small>${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></button><div class="chips2">${l.map(t=>`<button class="chip sm" data-tr="${esc(t)}" aria-pressed="false" title="${esc(t)}, ${TRACKS[t][2]}">${esc(t)}<small>${trcnt[t]}</small></button>`).join("")}</div></div>`).join("");
 $("#home").innerHTML+=Object.keys(TRACKS).sort().map(t=>`<option>${esc(t)}</option>`).join("");
 $("#region").innerHTML+=[...new Set(EV.map(e=>e.region).filter(Boolean))].sort().map(r=>`<option>${esc(r)}</option>`).join("");
 $("#legend").innerHTML=TYPES.map(([t,c])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("");
 $("#waiting").innerHTML=WAITING.map(([s,w])=>`<li><b>${esc(s)}</b> ${esc(w)}</li>`).join("");
 const syncChips=()=>{document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",F.series.has(b.dataset.s)));
- document.querySelectorAll("[data-f]").forEach(b=>{const l=FAM.find(x=>x[0]===b.dataset.f)[1];b.setAttribute("aria-pressed",l.every(s=>F.series.has(s)))})};
-$("#types").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;F.types.has(t)?F.types.delete(t):F.types.add(t);b.setAttribute("aria-pressed",F.types.has(t));render()};
+ document.querySelectorAll("#series [data-t]").forEach(b=>b.setAttribute("aria-pressed",F.types.has(b.dataset.t)));
+ document.querySelectorAll("[data-tr]").forEach(b=>b.setAttribute("aria-pressed",F.tracks.has(b.dataset.tr)));
+ document.querySelectorAll("[data-rg]").forEach(b=>{const l=REGT.find(x=>x[0]===b.dataset.rg)[1];b.setAttribute("aria-pressed",l.length>0&&l.every(t=>F.tracks.has(t)))});
+ $("#clearPick").hidden=!(F.types.size||F.series.size||F.tracks.size)};
 $("#series").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.f){const l=FAM.find(x=>x[0]===b.dataset.f)[1];const all=l.every(s=>F.series.has(s));l.forEach(s=>all?F.series.delete(s):F.series.add(s))}
- else{const s=b.dataset.s;F.series.has(s)?F.series.delete(s):F.series.add(s)}syncChips();render()};
+ if(b.dataset.t){const t=b.dataset.t;F.types.has(t)?F.types.delete(t):F.types.add(t)}
+ else{const sr=b.dataset.s;F.series.has(sr)?F.series.delete(sr):F.series.add(sr)}syncChips();render()};
+$("#tracks").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.rg){const l=REGT.find(x=>x[0]===b.dataset.rg)[1];const all=l.every(t=>F.tracks.has(t));l.forEach(t=>all?F.tracks.delete(t):F.tracks.add(t))}
+ else{const t=b.dataset.tr;F.tracks.has(t)?F.tracks.delete(t):F.tracks.add(t)}syncChips();render()};
+document.querySelector(".seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.mode;
+ document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#series").hidden=m!=="series";$("#tracks").hidden=m!=="tracks"};
+$("#clearPick").onclick=()=>{F.types.clear();F.series.clear();F.tracks.clear();syncChips();render()};
 $("#q").oninput=e=>{F.q=e.target.value;render()};
 $("#home").onchange=e=>{F.home=e.target.value;if(F.home&&!F.rad){F.rad=600;$("#rad").value="600"}try{localStorage.setItem("sfc-home",F.home)}catch(x){}render()};
 $("#rad").onchange=e=>{F.rad=+e.target.value;render()};
 $("#region").onchange=e=>{F.region=e.target.value;render()};
 $("#onlyStar").onclick=e=>{F.star=!F.star;e.currentTarget.setAttribute("aria-pressed",F.star);render()};
 $("#moreBtn").onclick=e=>{const o=e.currentTarget.getAttribute("aria-expanded")!=="true";e.currentTarget.setAttribute("aria-expanded",o);document.querySelectorAll(".adv").forEach(a=>a.classList.toggle("open",o))};
-$("#reset").onclick=()=>{Object.assign(F,{q:"",home:"",rad:0,region:"",star:false,track:""});F.types.clear();F.series.clear();
- $("#q").value="";$("#home").value="";$("#rad").value="0";$("#region").value="";document.querySelectorAll(".rail [aria-pressed]").forEach(b=>b.setAttribute("aria-pressed","false"));render()};
+$("#reset").onclick=()=>{Object.assign(F,{q:"",home:"",rad:0,region:"",star:false});F.types.clear();F.series.clear();F.tracks.clear();
+ $("#q").value="";$("#home").value="";$("#rad").value="0";$("#region").value="";document.querySelectorAll(".rail [aria-pressed]:not(.seg button)").forEach(b=>b.setAttribute("aria-pressed","false"));syncChips();render()};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)};
 $("#copy").onclick=async()=>{const L=filtered().slice(0,60);
  const txt="SFC Garage | upcoming track events\n"+L.map(e=>`${fmtRange(e.s,e.e)} · ${label(e)} @ ${e.track}, ${e.st} (${e.type}${e.fmt?", "+e.fmt:""})`).join("\n")+"\n#SFCgarage #trackday #grassrootsmotorsport";
@@ -317,7 +350,7 @@ function card(e){const d=dist(e),live=e.s<=TODAY;return `<article class="ev${liv
 
 function listView(L){if(!L.length)return empty();const g=new Map();L.forEach(e=>{const k=monday(Math.max(e.s,monday(TODAY)));if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
  let lastY=yearOf(TODAY);
- return `<div class="count">${L.length} upcoming events${F.track?` at ${esc(F.track)} <button class="chip" data-cleartrack>Clear track ✕</button>`:""}</div>`+
+ return `<div class="count">${L.length} upcoming events${F.tracks.size?` at ${esc(F.tracks.size>3?F.tracks.size+" tracks":[...F.tracks].join(", "))} <button class="chip" data-cleartrack>Clear tracks ✕</button>`:""}</div>`+
  [...g].map(([k,a])=>{const y=yearOf(k+6);const yh=y!==lastY?`<div class="yr cond">${y}</div>`:"";lastY=y;
   const lbl=k===monday(TODAY)?"This week":k===monday(TODAY)+7?"Next week":`Week of ${MON[dt(k).getUTCMonth()]} ${dt(k).getUTCDate()}`;
   return `${yh}<h2 class="wk cond" id="w${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}</small></h2>${a.map(card).join("")}`}).join("")}
@@ -336,7 +369,7 @@ function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(c
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.types[e.cv]=(o.types[e.cv]||0)+1});
  const arr=[...by.values()].sort((a,b)=>b.n-a.n),h=homeT();
  const pins=arr.map(o=>{const [x,y]=PROJ(o.t[1],o.t[0]),r=7+Math.sqrt(o.n)*3,top=Object.entries(o.types).sort((a,b)=>b[1]-a[1])[0][0];
-  return `<g class="pin${F.track===o.name?" on":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${o.n} event${o.n>1?"s":""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(${top})" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${o.n}</text></g>`}).join("");
+  return `<g class="pin${F.tracks.has(o.name)?" on":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${o.n} event${o.n>1?"s":""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(${top})" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${o.n}</text></g>`}).join("");
  let ring="";if(h&&F.rad){const [x,y]=PROJ(h[1],h[0]);const [x2]=PROJ(h[1]+F.rad/(69*Math.cos(h[0]*Math.PI/180)),h[0]);ring=`<g class="home"><circle cx="${x}" cy="${y}" r="${Math.abs(x2-x).toFixed(0)}"/></g>`}
  return `<div class="count">${L.length} upcoming events at ${arr.length} tracks. Bigger dot, busier track; colour shows the most common event type. Tap a track to see its dates.</div>
  <div class="mapwrap"><div class="map" id="map"><svg viewBox="0 0 975 610" role="img" aria-label="Map of tracks"><path class="land" d="${LAND}"/><path class="borders" d="${BORDERS}"/>${ring}${pins}</svg><div class="tip" id="tip"></div></div>
@@ -367,11 +400,11 @@ addEventListener("hashchange",route);
 
 $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-track],[data-m],[data-day],[data-reset],[data-cleartrack]");if(!t||t.disabled)return;
  if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));header(filtered());if(F.star)render();return}
- if(t.dataset.track!=null){F.track=F.track===t.dataset.track&&view==="list"?"":t.dataset.track;if(view!=="list"){location.hash="list"}else render();scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
+ if(t.dataset.track!=null){const tr=t.dataset.track;if(F.tracks.size===1&&F.tracks.has(tr)&&view==="list")F.tracks.clear();else F.tracks=new Set([tr]);syncChips();if(view!=="list"){location.hash="list"}else render();scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.m){calM+=+t.dataset.m;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}selDay=null;render();return}
  if(t.dataset.day!=null){const d=+t.dataset.day;selDay=selDay===d?null:d;render();return}
  if(t.dataset.reset!=null){$("#reset").click();return}
- if(t.dataset.cleartrack!=null){F.track="";render()}});
+ if(t.dataset.cleartrack!=null){F.tracks.clear();syncChips();render()}});
 $("#view").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".pin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 $("#view").addEventListener("mousemove",e=>{const p=e.target.closest(".pin"),tip=$("#tip");if(!tip)return;if(!p){tip.style.display="none";return}
  const r=$("#map").getBoundingClientRect();tip.textContent=p.dataset.tip;tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.style.display="block"});
