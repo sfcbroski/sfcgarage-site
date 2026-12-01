@@ -47,13 +47,10 @@ figcaption{font-size:13px;color:var(--mute);margin-top:6px}
 .grid .w2{grid-column:span 2}.grid .w3{grid-column:span 3}.grid .w4{grid-column:span 4}.grid .h2{grid-row:span 2}
 .grid figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 12px 8px;color:#fff;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .credit{font-size:13px;color:var(--mute);margin-top:10px}
-.old .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.old figure{aspect-ratio:4/3}
-.old figure img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
 .tracks .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .tracks .chips span{background:var(--k);color:var(--y);font-weight:600;border-radius:99px;padding:6px 14px}
 .tracks .chips span small{color:#fff;opacity:.7;margin-left:6px}
-@media(max-width:860px){.ab-hero .wrap,.story .wrap{grid-template-columns:minmax(0,1fr)}.stats .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.grid .w2,.grid .w3,.grid .w4{grid-column:span 2}.grid .h2{grid-row:span 2}.old .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.ab-hero .wrap,.story .wrap{grid-template-columns:minmax(0,1fr)}.stats .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.grid .w2,.grid .w3,.grid .w4{grid-column:span 2}.grid .h2{grid-row:span 2}}
 </style>
 </head>
 <body>
@@ -137,13 +134,19 @@ figcaption{font-size:13px;color:var(--mute);margin-top:6px}
 
 <section class="old band">
  <div class="wrap">
-  <h2>The cheap-car years</h2>
-  <p style="max-width:64ch;margin-bottom:18px">Before the MX-5 Cup there were a lot of enduros in cars that cost less than a set of slicks. These are where most of the lessons (and most of the stories) came from.</p>
-  <div class="cols" id="oldcols">
-   <figure><img src="assets/about/wrl-podium.jpg" alt="WRL podium at Hallett" loading="lazy"><figcaption>WRL podium, Hallett</figcaption></figure>
-   <figure><img src="assets/about/celica-hallett.jpg" alt="The red Champcar Celica on track at Hallett" loading="lazy"><figcaption>Champcar Celica, Hallett</figcaption></figure>
-   <figure><img src="assets/about/miata-341.jpg" alt="The red #341 Miata at Hallett" loading="lazy"><figcaption>#341 Miata, COMMA at Hallett</figcaption></figure>
-   <figure><img src="assets/about/miata-celica-hallett.jpg" alt="The #341 Miata and the Celica on track together at Hallett" loading="lazy"><figcaption>Miata and Celica, Hallett</figcaption></figure>
+  <h2>The silver #40 years</h2>
+  <p style="max-width:64ch;margin-bottom:18px">Before the MX-5 Cup there was a lot of endurance racing in a silver NB Miata with Rocksteady Racing: 24 hours at High Plains, nights at Texas World, COTA, Charlotte. Cheap cars, long races, and a crew that made it work. That's where most of the lessons (and most of the stories) came from.</p>
+  <div class="grid">
+   <figure class="w3 h2"><img src="assets/about/team-2018-highplains.jpg" alt="The Rocksteady Racing crew posing around the silver #40 Miata at High Plains Raceway" loading="lazy"><figcaption>The crew and the #40, WRL 24 Hours, High Plains 2018</figcaption></figure>
+   <figure class="w3 h2"><img src="assets/about/trophy-2018-highplains.jpg" alt="The team with the first-place trophy at High Plains" loading="lazy"><figcaption>GP3 win, 24 Hours at High Plains 2018</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/40-rain-2018-highplains.jpg" alt="The silver #40 Miata on a wet track at High Plains" loading="lazy"><figcaption>Rain at High Plains</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/40-spray-2018-highplains.jpg" alt="The #40 throwing spray in the wet" loading="lazy"><figcaption>Just here for the spray</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/40-pitlane-2016-cota.jpg" alt="The silver #40 Miata on pit lane at COTA" loading="lazy"><figcaption>COTA 2016</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/40-garage2-2016-cota.jpg" alt="A driver climbing out of the #40 in the COTA garage" loading="lazy"><figcaption>Driver change, COTA</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/91-civic-2016-cota.jpg" alt="The white and blue #91 Civic in the COTA paddock" loading="lazy"><figcaption>The #91 Civic</figcaption></figure>
+   <figure class="w2 h2"><img src="assets/about/team-2024-charlotte.jpg" alt="The team with the #40 on pit lane at the Charlotte ROVAL" loading="lazy"><figcaption>P2 at the Charlotte ROVAL 12-hour, 2024</figcaption></figure>
+   <figure class="w3 h2"><img src="assets/about/celica-hallett.jpg" alt="The red Champcar Celica on track at Hallett" loading="lazy"><figcaption>Champcar Celica, Hallett</figcaption></figure>
+   <figure class="w3 h2"><img src="assets/about/miata-341.jpg" alt="The red #341 Miata at Hallett" loading="lazy"><figcaption>#341 Miata, COMMA at Hallett</figcaption></figure>
   </div>
  </div>
 </section>
