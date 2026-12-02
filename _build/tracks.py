@@ -286,13 +286,12 @@ def guide_page(g):
 
 <section class="t band" id="map">
  <div class="wrap mapgrid">
-  <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.</p>{legend}</div>
+  <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.{' Flag stations are in the same places in both directions.' if g.get('stations') else ''}</p>{legend}</div>
   <div>
    <h2>The lap, turn by turn</h2>
    <p class="straights" style="margin:-4px 0 12px">{E(g.get('ref_car',''))}</p>
    <ol class="corners">{corners}</ol>
    {soon}
-   {stations}
   </div>
  </div>
 </section>
