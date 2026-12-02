@@ -33,9 +33,10 @@ GUIDES = [
    (9, "Land from the jump and get hard on the brakes, in a straight line out toward the curbing on the left. Late apex and get on the power early. If the school's white boxes are painted on the track, they mark turn-in, apex and exit, so use them. You can't see the exit, but there's lots of room out there, and you can use the rumble strips."),
    (10, "Cross to the right side to set up, using the curbing as your brake and turn-in reference. Be really patient: turn in much later than you think, because it's a long-radius corner onto the front straight, and a late turn-in gets you back to full throttle sooner. The exit is slippery, so expect some understeer or oversteer. Track out to about the middle of the curbing, using the dark pavement as a guide."),
   ],
+  'vibe': 'Very relaxed, with an almost family-like feel in the paddock.',
   'first': [
    ('Getting in', 'Everyone pays a gate fee at the entrance, drivers and guests alike. The amount depends on the event, so check your event page.'),
-   ('Camping and power', 'Primitive tent or van camping in the paddock is usually free with the gate fee. Paddock electric is $10 (20 amp), $15 (30 amp) or $25 (50 amp) per day, paid first at the tower before you plug in. Quiet time runs 10 PM to 7 AM. Call (918) 356-4814 to reserve a spot or raceport.'),
+   ('Camping, power and showers', 'Primitive tent or van camping in the paddock is usually free with the gate fee. Paddock electric is $10 (20 amp), $15 (30 amp) or $25 (50 amp) per day, paid first at the tower before you plug in. Quiet time runs 10 PM to 7 AM. Call (918) 356-4814 to reserve a spot or raceport. Showers are inside and outside the main restroom area.'),
    ('Food', 'The Finish Line Cafe is on the first floor of the tower. Off site, there\'s Simple Simon\'s Pizza in Hallett and more choices in Mannford and Sand Springs.'),
    ('Fuel and parts', 'Fuel is sold at the track, from 93 octane up to race gas. The Hallett Race Shop on site does service, parts and tires: (918) 356-4816.'),
    ('Where to stay', 'If you\'d rather not camp, Cushing, Mannford and Sand Springs are the closest towns with lodging.'),
@@ -133,8 +134,7 @@ def track_svg(g):
         k = sign * (1 if side == 'out' else -1)
         off = g.get('station_off', {}).get(lab, 24)
         bx, by = mx + (-dy / n) * k * off, my + (dx / n) * k * off
-        w = 22 if len(lab) < 2 else 28
-        stn.append(f'<g class="cs"><rect x="{bx - w / 2:.1f}" y="{by - 11:.1f}" width="{w}" height="22" rx="3"/><text x="{bx:.1f}" y="{by + 5:.1f}">{lab}</text></g>')
+        stn.append(f'<use href="#flag" x="{bx - 11:.1f}" y="{by - 14:.1f}" width="26" height="28"/>')
     # start/finish tick and direction arrow on the front straight
     sx, sy = f(g['sf'])
     fs = seq[0][2]
@@ -143,13 +143,13 @@ def track_svg(g):
     px, py = -uy, ux
     sf = f'<line class="sf" x1="{sx - px * 16:.1f}" y1="{sy - py * 16:.1f}" x2="{sx + px * 16:.1f}" y2="{sy + py * 16:.1f}"/>'
     lx, ly = sx - px * 46 * sign, sy - py * 46 * sign
-    sf += f'<g class="cs sfs"><rect x="{lx - 18:.1f}" y="{ly - 11:.1f}" width="36" height="22" rx="3"/><text x="{lx:.1f}" y="{ly + 5:.1f}">S/F</text></g>'
+    sf += f'<use href="#chk" x="{lx - 11:.1f}" y="{ly - 14:.1f}" width="26" height="28"/><text class="lbl" x="{lx - 22:.1f}" y="{ly + 5:.1f}" style="text-anchor:end">S/F</text>'
     ax, ay = sx - ux * 60 + px * 30 * sign, sy - uy * 60 + py * 30 * sign
     tip = (ax + ux * 36, ay + uy * 36)
     arrow = (f'<g class="dir"><line x1="{ax:.1f}" y1="{ay:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}"/>'
              f'<path d="M{tip[0] + ux * 4:.1f},{tip[1] + uy * 4:.1f} L{tip[0] - ux * 10 + px * 7:.1f},{tip[1] - uy * 10 + py * 7:.1f} L{tip[0] - ux * 10 - px * 7:.1f},{tip[1] - uy * 10 - py * 7:.1f} Z"/></g>')
     return (f'<svg class="tmap" viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-labelledby="tmap-t"><title id="tmap-t">{E(g["track"])} map, {E(g["dir"].lower())}, with turn numbers</title>'
-            f'<path class="edge" d="{d}"/><path class="road" d="{d}"/>' + (f'<path class="pit" d="{pitd}"/>' if pitd else '') +
+            f'<defs>{FLAG_DEFS}</defs><path class="edge" d="{d}"/><path class="road" d="{d}"/>' + (f'<path class="pit" d="{pitd}"/>' if pitd else '') +
             sf + arrow + ''.join(stn) + ''.join(badges) + '</svg>')
 
 
@@ -189,12 +189,15 @@ CSS = '''
 .tmap .sfs rect{fill:var(--red)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 4px 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .ic{margin:0}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--y);border:2px solid var(--k)}
 .legend i.sq{border-radius:3px;background:var(--k)}
 .legend i.rd{border-radius:3px;background:var(--red);border-color:var(--red)}
 .stations{list-style:none;padding:0;margin:8px 0 0;font-size:15px;columns:2;column-gap:24px}
 .stations li{break-inside:avoid;margin-bottom:6px;display:flex;gap:8px}
-.stations b{flex:0 0 26px;height:22px;border-radius:3px;background:var(--k);color:#fff;font-size:13px;display:grid;place-items:center}
+.ic{flex:0 0 18px;width:18px;height:20px;margin-top:2px}
+.vibe{background:var(--k);color:#fff;border-radius:14px;padding:16px 20px;margin:16px 0 0;max-width:880px;font-size:18px}
+.vibe b{color:var(--y);font:italic 800 22px "Barlow Condensed",sans-serif;text-transform:uppercase;margin-right:8px}
 @media(max-width:600px){.stations{columns:1}}
 .tmap .tb line{stroke:var(--k);stroke-width:2}
 .tmap .tb circle{fill:var(--y);stroke:var(--k);stroke-width:3}
@@ -233,16 +236,25 @@ CSS = '''
 '''
 
 
+FLAG_DEFS = ('<symbol id="flag" viewBox="0 0 20 22"><rect x="1" y="1" width="2.6" height="20.5" rx="1" fill="#141414"/><path d="M3.4 2h14.2l-3.4 4.6 3.4 4.6H3.4z" fill="#F07A1A" stroke="#141414" stroke-width="1.4" stroke-linejoin="round"/></symbol>'
+             '<symbol id="chk" viewBox="0 0 20 22"><rect x="1" y="1" width="2.6" height="20.5" rx="1" fill="#141414"/><rect x="3.4" y="2" width="14.4" height="9.6" fill="#fff" stroke="#141414" stroke-width="1.4"/>'
+             '<path d="M3.4 2h3.6v3.2H3.4zM10.6 2h3.6v3.2h-3.6zM7 5.2h3.6v3.2H7zM14.2 5.2h3.6v3.2h-3.6zM3.4 8.4h3.6v3.2H3.4zM10.6 8.4h3.6v3.2h-3.6z" fill="#141414"/></symbol>')
+
+
+def icon(k):
+    return f'<svg class="ic" viewBox="0 0 20 22" aria-hidden="true">{FLAG_DEFS.split("</symbol>")[0 if k == "flag" else 1].split(">", 1)[1]}</svg>'
+
+
 def guide_page(g):
     has_notes = any(n for _, n in g['corners'])
     facts = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in g['facts'])
     corners = ''.join(f'<li><span class="n">{n}</span><div><b>Turn {n}</b>' + (f'<p>{E(note)}</p>' if note else '') + '</div></li>' for n, note in g['corners'])
     soon = '' if has_notes else ('<div class="soon"><b>Corner-by-corner notes are coming soon.</b> I\'m writing up braking points, lines and the mistakes I see most, one corner at a time. '
                                  'Want them sooner? <a href="../coaching.html" style="color:var(--y)">Book a coaching day</a> and I\'ll walk the track with you.</div>')
-    legend = ('<div class="legend"><span><i></i>Turn</span>' + ('<span><i class="sq"></i>Corner station</span><span><i class="rd"></i>Start/finish stand (flagged)</span>' if g.get('stations') else '') + '</div>')
+    legend = ('<div class="legend"><span><i></i>Turn</span>' + (f'<span>{icon("flag")}Corner station</span><span>{icon("chk")}Start/finish stand (also flagged)</span>' if g.get('stations') else '') + '</div>')
     stations = ('<h3 style="font-size:24px;margin-top:22px">Corner stations</h3><p style="font-size:15px;margin:4px 0 0">Know where to look for flags before you go out. The stations are the same in both directions.</p><ul class="stations">'
-                + ''.join(f'<li><b>{E(l)}</b><span>{E(d)}</span></li>' for l, _, _, _, d in g['stations'])
-                + (f'<li><b style="background:var(--red)">S/F</b><span>{E(g.get("sf_station",""))}</span></li>' if g.get('sf_station') else '') + '</ul>') if g.get('stations') else ''
+                + ''.join(f'<li>{icon("flag")}<span>{E(d)}</span></li>' for l, _, _, _, d in g['stations'])
+                + (f'<li>{icon("chk")}<span>{E(g.get("sf_station",""))}</span></li>' if g.get('sf_station') else '') + '</ul>') if g.get('stations') else ''
     tips = ''.join(f'<div><h3>{E(h)}</h3><p>{E(p)}</p></div>' for h, p in g['first'])
     links = ''.join(f'<li><a href="{E(u)}" rel="noopener">{E(t)}</a></li>' for t, u in g['links'])
     other = f'<span title="Coming soon">{E(g["other_dir"])} (soon)</span>'
@@ -297,6 +309,7 @@ def guide_page(g):
  <div class="wrap">
   <h2>First time at {E(g['short'])}?</h2>
   <p>The practical stuff for a first visit. Details change, so check with the track or your event organizer before you go. New to track days altogether? Start with <a href="../first-track-day.html">my first track day guide</a>.</p>
+  {(f'<p class="vibe"><b>The vibe</b>{E(g["vibe"])}</p>') if g.get('vibe') else ''}
   <div class="tips" style="margin-top:16px">{tips}</div>
   <h3 style="font-size:24px;margin-top:26px">Useful links</h3>
   <ul class="links">{links}</ul>
