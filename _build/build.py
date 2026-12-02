@@ -25,7 +25,7 @@ def nav(cur):
     links=''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
     return f'<header class="site-head"><div class="wrap"><a class="logo" href="index.html" aria-label="SFC Garage home"><img src="assets/logo-reversed.svg" alt="SFC Garage"></a><nav class="site-nav" aria-label="Main">{links}</nav></div></header>'
 FOOT=f'''<footer class="site-foot"><div class="wrap">
-<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p><a href="first-track-day.html" style="color:var(--y)">New to track days? Start here</a>.</p><p>Now booking one-on-one coaching.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Request coaching</a>.{{{{/IF_COACH}}}} Trackside support coming later.</p></div>
+<div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p><a href="first-track-day.html" style="color:var(--y)">New to track days? Start here</a>.</p><p>Now booking one-on-one coaching.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Request coaching</a>.{{{{/IF_COACH}}}} Trackside support coming later.</p><p><a href="mailto:brian@sfcgarage.com" style="color:var(--y)">brian@sfcgarage.com</a></p></div>
 <div><p style="color:#fff;font-weight:600;margin-bottom:10px">Follow @sfcbroski</p><div class="socials">{SOCIALS}</div></div>
 </div></footer>'''
 SITE='https://sfcgarage.com/'

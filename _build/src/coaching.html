@@ -93,6 +93,7 @@ fieldset{border:0;padding:0;margin:0}
     <li>Not sure what you need? Say so, and we'll figure it out.</li>
     <li>Your info stays with me. No spam, no sharing.</li>
    </ul>
+   <p>Rather email? Write to <a href="mailto:brian@sfcgarage.com?subject=Coaching">brian@sfcgarage.com</a>.</p>
   </div>
   <form id="interest" action="{{FORM_ENDPOINT}}" method="POST" novalidate>
    <div class="f2">
@@ -147,7 +148,7 @@ f.addEventListener('submit',async e=>{
   const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
   if(!r.ok)throw 0;
   f.reset();st.innerHTML='<div class="msg ok">Got it, thanks! I\'ll get back to you by email soon.</div>';
- }catch(_){st.innerHTML='<div class="msg err">That didn\'t go through. Try again in a minute, or message @sfcbroski on Instagram.</div>'}
+ }catch(_){st.innerHTML='<div class="msg err">That didn\'t go through. Try again in a minute, or email <a href="mailto:brian@sfcgarage.com?subject=Coaching">brian@sfcgarage.com</a>.</div>'}
  b.disabled=false;b.textContent='Send request';
 });
 }
