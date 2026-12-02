@@ -12,21 +12,32 @@ GUIDES = [
   'seq': 'tracks/hallett-seq.json', 'sf': (36.2206887, -96.5903679), 'pit': 'Pit Road', 'pitfile': 'tracks/hallett-pit.json',
   'photo': 'assets/about/miata-341.jpg', 'photo_alt': 'The red #341 Miata on track at Hallett',
   'title': 'Hallett Counter-Clockwise Track Guide | SFC Garage',
-  'desc': 'A driver\'s guide to Hallett Motor Racing Circuit run counter-clockwise: track map with turn numbers, quick facts, first-visit tips for the paddock, and upcoming events at Hallett.',
+  'desc': 'A driver\'s guide to Hallett Motor Racing Circuit run counter-clockwise: corner-by-corner notes, track map, lap guide video, quick facts, first-visit tips for the paddock, and upcoming events at Hallett.',
   'intro': ('Hallett is my home track, tucked into the Osage Hills west of Tulsa. It\'s short, hilly and busy: 1.8 miles and 10 turns with more than 80 feet of elevation change. '
-            'It runs in both directions, and each direction is its own track. This guide covers counter-clockwise.'),
+            'It runs in both directions, and each direction is its own track. This guide covers counter-clockwise, corner by corner.'),
   'facts': [('Length', '1.8 mi (2.9 km)'), ('Turns', '10'), ('Elevation change', '80+ ft'), ('Direction', 'Counter-clockwise (also runs clockwise)'),
             ('Opened', '1976'), ('Surface', 'Repaved January 2025'), ('Location', '59901 E. 5500 Rd, Jennings, OK 74038'),
             ('Nearest city', 'About 35 miles west of Tulsa'), ('Track radio', 'HMRC Radio 106.3 FM')],
   # corners in driving order for this direction: (number, name, notes)
-  'corners': [(1, 'Deadhorse', ''), (2, 'Coyote Corner', ''), (3, 'Snapping Turtle Chicane', ''), (4, 'Dam', ''), (5, 'Bird', ''),
-              (6, "Everybody's Favorite", ''), (7, 'The Good', ''), (8, 'The Bad', ''), (9, 'The Ugly', ''), (10, 'Richard Calhoun', '')],
-  'straights': ['Founders Straight (front straight)', 'Cimarron Straight (back straight)', 'Cannonball Baker Straight', 'Martin House Straight'],
+  'ref_car': 'Notes from my lap guide video, driven in an NB Miata (close to a Spec Miata, with a little more power). Board numbers are the brake marker boards.',
+  # corners in driving order for this direction: (number, notes). Drivers use numbers only at Hallett.
+  'corners': [
+   (1, "Stay all the way right down the front straight. Brake at about the 1 board, maybe just before, with medium pressure. Use the curbing on the right as your turn-in reference and use all of the curbing on the left at the apex. Turn in too early and the car washes out on exit. The exit rolls over slightly: you can use all of the rumble strips, but be back on the pavement before they end."),
+   (2, "Over the hill into the biggest braking zone on the track. I brake at the pavement change around the 2½ to 3 board. Brake hard and be patient. Don't run wide on entry, because there's no grip out there, and don't turn in too early either."),
+   (3, "Hug the inside and get back to the power early for the run up the hill to 4."),
+   (4, "The car goes light over the top. In a Miata it's just a lift, no brakes. There are pavement seams about a third of the way across; I straddle the inside one, a third to halfway across the track. The darker pavement is much grippier than the regular asphalt, so keep at least a couple of tires on it. Very late apex: clip the end of the curbing to set up 5. You give up exit here to get a better run out of 5."),
+   (5, "Stay right on the dark, sticky pavement, then cut the apex hard, almost two tires in the grass, and get on the power early. The exit rolls off and there's a deep ditch on the outside that will damage the car, so don't drop a tire. Then it's full throttle down the hill to 6."),
+   (6, "Use the curbing on the right as your brake and turn-in reference, and turn in a little early. A rise on the inside third of the track works like a roller coaster: it locks you into the curbing and shoots you out on exit. Get a good run down the short straight to 7."),
+   (7, "A Miata could probably take it flat, but I usually take a small confidence lift to set the nose and get early rotation. Keep your right tires on the dark, sticky pavement. You can touch the curbing, but you don't need to."),
+   (8, "A blind crest into a right-hander. You can hit the curbing hard and jump it, or go around it; both work, and I jump it in a soft car. For your first few laps, pick a reference out in the distance, like the billboards, until you get the feel of it."),
+   (9, "Land from the jump and get hard on the brakes, in a straight line out toward the curbing on the left. Late apex and get on the power early. If the school's white boxes are painted on the track, they mark turn-in, apex and exit, so use them. You can't see the exit, but there's lots of room out there, and you can use the rumble strips."),
+   (10, "Cross to the right side to set up, using the curbing as your brake and turn-in reference. Be really patient: turn in much later than you think, because it's a long-radius corner onto the front straight, and a late turn-in gets you back to full throttle sooner. The exit is slippery, so expect some understeer or oversteer. Track out to about the middle of the curbing, using the dark pavement as a guide."),
+  ],
   'first': [
    ('Getting in', 'Everyone pays a gate fee at the entrance, drivers and guests alike. The amount depends on the event, so check your event page.'),
    ('Camping and power', 'Primitive tent or van camping in the paddock is usually free with the gate fee. Paddock electric is $10 (20 amp), $15 (30 amp) or $25 (50 amp) per day, paid first at the tower before you plug in. Quiet time runs 10 PM to 7 AM. Call (918) 356-4814 to reserve a spot or raceport.'),
    ('Food', 'The Finish Line Cafe is on the first floor of the tower. Off site, there\'s Simple Simon\'s Pizza in Hallett and more choices in Mannford and Sand Springs.'),
-   ('Fuel and parts', 'The nearest station listed by the track is Joe\'s Hallett Grocery, about a mile north on Highway 99. The Hallett Race Shop at the track does service, parts and tires: (918) 356-4816.'),
+   ('Fuel and parts', 'Fuel is sold at the track, from 93 octane up to race gas. The Hallett Race Shop on site does service, parts and tires: (918) 356-4816.'),
    ('Where to stay', 'If you\'d rather not camp, Cushing, Mannford and Sand Springs are the closest towns with lodging.'),
    ('Rules', 'Read Hallett\'s track rules before you go (linked below), and listen at the drivers\' meeting for pit-in and pit-out procedure for that event.'),
   ],
@@ -37,7 +48,7 @@ GUIDES = [
             ('Visitor information', 'https://www.hallettracing.net/track-information/visit/'),
             ('Hallett video laps', 'https://www.hallettracing.net/track-information/video-laps/')],
   'badge_off': {9: -34},
-  'video': '',  # YouTube video id of an onboard lap, once Brian picks one
+  'video': '9irc7gmkk7U',  # Broski's Lap Guide - Hallett CCW
  },
 ]
 
@@ -178,16 +189,16 @@ CSS = '''
 
 
 def guide_page(g):
-    has_notes = any(n for _, _, n in g['corners'])
+    has_notes = any(n for _, n in g['corners'])
     facts = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in g['facts'])
-    corners = ''.join(f'<li><span class="n">{n}</span><div><b>{E(name)}</b>' + (f'<p>{E(note)}</p>' if note else '') + '</div></li>' for n, name, note in g['corners'])
+    corners = ''.join(f'<li><span class="n">{n}</span><div><b>Turn {n}</b>' + (f'<p>{E(note)}</p>' if note else '') + '</div></li>' for n, note in g['corners'])
     soon = '' if has_notes else ('<div class="soon"><b>Corner-by-corner notes are coming soon.</b> I\'m writing up braking points, lines and the mistakes I see most, one corner at a time. '
                                  'Want them sooner? <a href="../coaching.html" style="color:var(--y)">Book a coaching day</a> and I\'ll walk the track with you.</div>')
     tips = ''.join(f'<div><h3>{E(h)}</h3><p>{E(p)}</p></div>' for h, p in g['first'])
     links = ''.join(f'<li><a href="{E(u)}" rel="noopener">{E(t)}</a></li>' for t, u in g['links'])
     other = f'<span title="Coming soon">{E(g["other_dir"])} (soon)</span>'
-    vid = (f'<section class="t alt band" id="video"><div class="wrap"><h2>Onboard lap</h2><iframe class="vid" src="https://www.youtube-nocookie.com/embed/{E(g["video"])}" title="Onboard lap of {E(g["short"])}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>') if g['video'] else ''
-    toc = ['<a href="#map">Map</a>', '<a href="#facts">Quick facts</a>', '<a href="#first">First time here</a>'] + (['<a href="#video">Onboard</a>'] if g['video'] else []) + ['<a href="#events">Upcoming events</a>']
+    vid = (f'<section class="t alt band" id="video"><div class="wrap"><h2>Watch the lap guide</h2><p style="margin-bottom:16px">The same lap on video, with my commentary corner by corner.</p><iframe class="vid" src="https://www.youtube-nocookie.com/embed/{E(g["video"])}" title="Lap guide: {E(g["short"])} {E(g["dir"].lower())}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>') if g['video'] else ''
+    toc = ['<a href="#map">Turn by turn</a>'] + (['<a href="#video">Video</a>'] if g['video'] else []) + ['<a href="#facts">Quick facts</a>', '<a href="#first">First time here</a>', '<a href="#events">Upcoming events</a>']
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -217,21 +228,22 @@ def guide_page(g):
   <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.</p></div>
   <div>
    <h2>The lap, turn by turn</h2>
+   <p class="straights" style="margin:-4px 0 12px">{E(g.get('ref_car',''))}</p>
    <ol class="corners">{corners}</ol>
-   <p class="straights">Straights: {E(', '.join(g['straights']))}.</p>
    {soon}
   </div>
  </div>
 </section>
 
-<section class="t alt band" id="facts">
+{vid}
+<section class="t{'' if g['video'] else ' alt'} band" id="facts">
  <div class="wrap">
   <h2>Quick facts</h2>
   <dl class="facts">{facts}</dl>
  </div>
 </section>
 
-<section class="t band" id="first">
+<section class="t{' alt' if g['video'] else ''} band" id="first">
  <div class="wrap">
   <h2>First time at {E(g['short'])}?</h2>
   <p>The practical stuff for a first visit. Details change, so check with the track or your event organizer before you go. New to track days altogether? Start with <a href="../first-track-day.html">my first track day guide</a>.</p>
@@ -240,8 +252,7 @@ def guide_page(g):
   <ul class="links">{links}</ul>
  </div>
 </section>
-{vid}
-<section class="t{' alt' if not g['video'] else ''} band" id="events">
+<section class="t{'' if g['video'] else ' alt'} band" id="events">
  <div class="wrap">
   <h2>Upcoming events at {E(g['short'])}</h2>
   <p>From the <a href="../calendar.html">SFC Garage track calendar</a>. The calendar doesn't track direction, so check each event for which way it runs.</p>
