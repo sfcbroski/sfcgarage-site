@@ -25,6 +25,16 @@
 .card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--k);border-radius:14px;padding:20px 22px}
 .card h3{font-size:26px;margin-bottom:6px}
 .card p{margin:0;color:#3a3a38}
+.pkg{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:20px;background:var(--k);color:#fff;border-radius:16px;padding:26px;margin-top:20px}
+.pkg h3{font-size:32px;color:var(--y);margin:6px 0}
+.pkg p{margin:0;color:#e6e5e0}
+.pkg .tag{display:inline-block;background:var(--y);color:var(--k);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.pkg .btn{background:var(--y);color:var(--k);border-color:var(--y)}
+.pk b{display:block;font:italic 800 22px "Barlow Condensed",sans-serif;color:var(--y);margin-bottom:6px}
+.pk ul{margin:0;padding-left:18px;color:#e6e5e0}
+.pk li{margin-bottom:6px}
+@media(max-width:1000px){.pkg{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pkg{grid-template-columns:1fr}}
 .card.later{border-top-color:#9a9890;background:#fbfaf7}
 .card .tag{float:right;font-size:13px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
 .join{background:#fff}
@@ -66,7 +76,7 @@ fieldset{border:0;padding:0;margin:0}
   <div>
    <span class="pill">Now booking</span>
    <h1>Coaching</h1>
-   <p>One-on-one help for your first track day or your next race weekend, from a trained HPDE instructor with 13 seasons of club and endurance racing. Tell me about you, your car and where you're headed, and I'll get back to you with availability and pricing.</p>
+   <p>One-on-one help for your first track day, your next track day or your next race weekend, from a trained HPDE instructor with 13 seasons of club and endurance racing. Tell me about you, your car and where you're headed, and I'll get back to you with availability and pricing.</p>
    <p style="margin-top:22px"><a class="btn" href="#join">Request coaching</a></p>
   </div>
   <img src="assets/about/midohio-pitwall.jpg" alt="Brian smiling on the pit wall at Mid-Ohio" style="aspect-ratio:4/3;object-position:50% 25%">
@@ -77,6 +87,12 @@ fieldset{border:0;padding:0;margin:0}
  <div class="wrap">
   <h2>How I can help</h2>
   <p style="max-width:64ch">Track day or race weekend, coaching is built around where you are and what you want out of the weekend.</p>
+  <div class="pkg">
+   <div><span class="tag">New to track days?</span><h3>Novice Track Day package</h3><p>Everything you need to get on track safely and confidently, with someone in your corner from sign-up to the last session.</p><p style="margin-top:14px"><a class="btn" href="#join" data-pick="Novice Track Day package">Request the package</a></p></div>
+   <div class="pk"><b>Before</b><ul><li>A call to pick the right event and run group for you and your car</li><li>Car prep and tech form walk-through, so you pass tech first time</li><li>What gear you need (and what can wait)</li></ul></div>
+   <div class="pk"><b>At the track</b><ul><li>Help through registration and tech</li><li>A track walk or track map walk-through</li><li>A plan for every session and a debrief after</li><li>Tire pressures and car checks between sessions</li></ul></div>
+   <div class="pk"><b>After</b><ul><li>A follow-up with what went well and what to work on</li><li>Which events to do next</li></ul></div>
+  </div>
   <div class="cards">
    <div class="card"><h3>Track day coaching</h3><p>Coaching from the paddock at HPDE days: a track walk, a plan for each session and a debrief after, from your first session to your first time in the advanced group.</p></div>
    <div class="card"><h3>Race weekend coaching</h3><p>For club racers, from test day to the checkered flag: a plan for each session, data and video between sessions, qualifying and race-start strategy, and a debrief after every run.</p></div>
@@ -118,6 +134,7 @@ fieldset{border:0;padding:0;margin:0}
    <fieldset>
     <legend>What are you looking for? <small>(pick any)</small></legend>
     <div class="checks">
+     <label><input type="checkbox" name="interests" value="Novice Track Day package">Novice Track Day package</label>
      <label><input type="checkbox" name="interests" value="Track day coaching">Track day coaching</label>
      <label><input type="checkbox" name="interests" value="Race weekend coaching">Race weekend coaching</label>
      <label><input type="checkbox" name="interests" value="Data and video review">Data and video review</label>
@@ -142,6 +159,7 @@ fieldset{border:0;padding:0;margin:0}
 <script>
 {
 const f=document.getElementById('interest'),st=document.getElementById('f-status');
+document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{const c=f.querySelector(`input[value="${a.dataset.pick}"]`);if(c)c.checked=true;const l=document.getElementById('f-level');if(l&&!l.value)l.selectedIndex=1}));
 f.addEventListener('submit',async e=>{
  e.preventDefault();st.innerHTML='';
  const E=f.elements,name=E['name'].value.trim(),email=E['email'].value.trim();
