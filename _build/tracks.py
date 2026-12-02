@@ -19,11 +19,11 @@ GUIDES = [
             ('Opened', '1976'), ('Surface', 'Repaved January 2025'), ('Location', '59901 E. 5500 Rd, Jennings, OK 74038'),
             ('Nearest city', 'About 35 miles west of Tulsa'), ('Track radio', 'HMRC Radio 106.3 FM')],
   # corners in driving order for this direction: (number, name, notes)
-  'ref_car': 'Notes from my lap guide video, driven in an NB Miata (close to a Spec Miata, with a little more power). Board numbers are the brake marker boards.',
+  'ref_car': 'Notes from my lap guide video, driven in an NB Miata (close to a Spec Miata, with a little more power).',
   # corners in driving order for this direction: (number, notes). Drivers use numbers only at Hallett.
   'corners': [
-   (1, "Stay all the way right down the front straight. Brake at about the 1 board, maybe just before, with medium pressure. Use the curbing on the right as your turn-in reference and use all of the curbing on the left at the apex. Turn in too early and the car washes out on exit. The exit rolls over slightly: you can use all of the rumble strips, but be back on the pavement before they end."),
-   (2, "Over the hill into the biggest braking zone on the track. I brake at the pavement change around the 2½ to 3 board. Brake hard and be patient. Don't run wide on entry, because there's no grip out there, and don't turn in too early either."),
+   (1, "Stay all the way right down the front straight. Find a brake marker board you're comfortable with and work it forward. You should be using medium brake pressure. Use the curbing on the right as your turn-in reference and use all of the curbing on the left at the apex. Turn in too early and the car washes out on exit. The exit rolls over slightly: you can use all of the rumble strips, but be back on the pavement before they end."),
+   (2, "Over the hill into the biggest braking zone on the track. Find a brake marker board you're comfortable with and work it forward. Brake hard and be patient. Don't run wide on entry, because there's no grip out there, and don't turn in too early either."),
    (3, "Hug the inside and get back to the power early for the run up the hill to 4."),
    (4, "The car goes light over the top. In a Miata it's just a lift, no brakes. There are pavement seams about a third of the way across; I straddle the inside one, a third to halfway across the track. The darker pavement is much grippier than the regular asphalt, so keep at least a couple of tires on it. Very late apex: clip the end of the curbing to set up 5. You give up exit here to get a better run out of 5."),
    (5, "Stay right on the dark, sticky pavement, then cut the apex hard, almost two tires in the grass, and get on the power early. The exit rolls off and there's a deep ditch on the outside that will damage the car, so don't drop a tire. Then it's full throttle down the hill to 6."),
@@ -47,7 +47,23 @@ GUIDES = [
             ('Camping and RV', 'https://www.hallettracing.net/track-information/track-information/camping/'),
             ('Visitor information', 'https://www.hallettracing.net/track-information/visit/'),
             ('Hallett video laps', 'https://www.hallettracing.net/track-information/video-laps/')],
-  'badge_off': {9: -34},
+  'badge_off': {9: -34, 8: -36},
+  'station_off': {'3': 30},
+  # corner stations: (label, OSM way name, fraction along the way in driving order, 'in' = infield side / 'out', description)
+  'stations': [
+   ('1', 'Deadhorse', 0.5, 'in', 'Apex of Turn 1'),
+   ('2', 'Cimarron Straight', 0.5, 'in', 'Inside, halfway between Turns 1 and 2'),
+   ('3', 'Coyote Corner', 0.85, 'in', 'Apex of Turn 2'),
+   ('4', 'Dam', 0.08, 'in', 'Top of the hill, inside, on entry to Turn 4'),
+   ('5', 'Bird', 0.5, 'in', 'Apex of Turn 5'),
+   ('6', "Everybody's Favorite", 0.05, 'in', 'Inside, at the entry to Turn 6'),
+   ('7', "Everybody's Favorite", 0.97, 'in', 'Inside, at the exit of Turn 6'),
+   ('8', 'The Bad', 0.4, 'out', 'Top of the hill, outside, just before the apex of Turn 8'),
+   ('9', 'The Ugly', 0.97, 'out', 'Outside, at the exit of Turn 9'),
+   ('10', 'Martin House Straight', 0.85, 'in', 'Inside, right at pit entry, near the entry to Turn 10'),
+   ('11', 'Richard Calhoun', 0.65, 'out', 'Outside, just past the apex of Turn 10'),
+  ],
+  'sf_station': 'The start/finish stand, inside the track at the start/finish line, is a flag station too.',
   'video': '9irc7gmkk7U',  # Broski's Lap Guide - Hallett CCW
  },
 ]
@@ -102,6 +118,23 @@ def track_svg(g):
         off = g.get('badge_off', {}).get(int(ref), 34)
         bx, by = mx + nx * off, my + ny * off
         badges.append(f'<g class="tb"><line x1="{mx:.1f}" y1="{my:.1f}" x2="{bx:.1f}" y2="{by:.1f}"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="17"/><text x="{bx:.1f}" y="{by + 6:.1f}">{ref}</text></g>')
+    # corner stations: small black squares on the side of the track they sit
+    stn = []
+    for lab, way, fr, side, _ in g.get('stations', []):
+        pts = [f(p) for n, _, gg in seq if n == way for p in gg]
+        L = [0]
+        for i in range(1, len(pts)): L.append(L[-1] + math.dist(pts[i - 1], pts[i]))
+        t = L[-1] * fr
+        i = max(1, next((i for i in range(1, len(pts)) if L[i] >= t), len(pts) - 1))
+        u = (t - L[i - 1]) / max(L[i] - L[i - 1], 1e-9)
+        mx, my = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u
+        dx, dy = pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]
+        n = math.hypot(dx, dy) or 1
+        k = sign * (1 if side == 'out' else -1)
+        off = g.get('station_off', {}).get(lab, 24)
+        bx, by = mx + (-dy / n) * k * off, my + (dx / n) * k * off
+        w = 22 if len(lab) < 2 else 28
+        stn.append(f'<g class="cs"><rect x="{bx - w / 2:.1f}" y="{by - 11:.1f}" width="{w}" height="22" rx="3"/><text x="{bx:.1f}" y="{by + 5:.1f}">{lab}</text></g>')
     # start/finish tick and direction arrow on the front straight
     sx, sy = f(g['sf'])
     fs = seq[0][2]
@@ -110,14 +143,14 @@ def track_svg(g):
     px, py = -uy, ux
     sf = f'<line class="sf" x1="{sx - px * 16:.1f}" y1="{sy - py * 16:.1f}" x2="{sx + px * 16:.1f}" y2="{sy + py * 16:.1f}"/>'
     lx, ly = sx - px * 46 * sign, sy - py * 46 * sign
-    sf += f'<text class="lbl" x="{lx:.1f}" y="{ly + 5:.1f}">S/F</text>'
+    sf += f'<g class="cs sfs"><rect x="{lx - 18:.1f}" y="{ly - 11:.1f}" width="36" height="22" rx="3"/><text x="{lx:.1f}" y="{ly + 5:.1f}">S/F</text></g>'
     ax, ay = sx - ux * 60 + px * 30 * sign, sy - uy * 60 + py * 30 * sign
     tip = (ax + ux * 36, ay + uy * 36)
     arrow = (f'<g class="dir"><line x1="{ax:.1f}" y1="{ay:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}"/>'
              f'<path d="M{tip[0] + ux * 4:.1f},{tip[1] + uy * 4:.1f} L{tip[0] - ux * 10 + px * 7:.1f},{tip[1] - uy * 10 + py * 7:.1f} L{tip[0] - ux * 10 - px * 7:.1f},{tip[1] - uy * 10 - py * 7:.1f} Z"/></g>')
     return (f'<svg class="tmap" viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-labelledby="tmap-t"><title id="tmap-t">{E(g["track"])} map, {E(g["dir"].lower())}, with turn numbers</title>'
             f'<path class="edge" d="{d}"/><path class="road" d="{d}"/>' + (f'<path class="pit" d="{pitd}"/>' if pitd else '') +
-            sf + arrow + ''.join(badges) + '</svg>')
+            sf + arrow + ''.join(stn) + ''.join(badges) + '</svg>')
 
 
 CSS = '''
@@ -151,6 +184,18 @@ CSS = '''
 .tmap .lbl{font:800 18px "Barlow Condensed",sans-serif;fill:var(--red);text-anchor:middle}
 .tmap .dir line{stroke:var(--k);stroke-width:4}
 .tmap .dir path{fill:var(--k)}
+.tmap .cs rect{fill:var(--k)}
+.tmap .cs text{font:700 14px Barlow,sans-serif;fill:#fff;text-anchor:middle}
+.tmap .sfs rect{fill:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--y);border:2px solid var(--k)}
+.legend i.sq{border-radius:3px;background:var(--k)}
+.legend i.rd{border-radius:3px;background:var(--red);border-color:var(--red)}
+.stations{list-style:none;padding:0;margin:8px 0 0;font-size:15px;columns:2;column-gap:24px}
+.stations li{break-inside:avoid;margin-bottom:6px;display:flex;gap:8px}
+.stations b{flex:0 0 26px;height:22px;border-radius:3px;background:var(--k);color:#fff;font-size:13px;display:grid;place-items:center}
+@media(max-width:600px){.stations{columns:1}}
 .tmap .tb line{stroke:var(--k);stroke-width:2}
 .tmap .tb circle{fill:var(--y);stroke:var(--k);stroke-width:3}
 .tmap .tb text{font:800 19px "Barlow Condensed",sans-serif;text-anchor:middle;fill:var(--k)}
@@ -194,10 +239,14 @@ def guide_page(g):
     corners = ''.join(f'<li><span class="n">{n}</span><div><b>Turn {n}</b>' + (f'<p>{E(note)}</p>' if note else '') + '</div></li>' for n, note in g['corners'])
     soon = '' if has_notes else ('<div class="soon"><b>Corner-by-corner notes are coming soon.</b> I\'m writing up braking points, lines and the mistakes I see most, one corner at a time. '
                                  'Want them sooner? <a href="../coaching.html" style="color:var(--y)">Book a coaching day</a> and I\'ll walk the track with you.</div>')
+    legend = ('<div class="legend"><span><i></i>Turn</span>' + ('<span><i class="sq"></i>Corner station</span><span><i class="rd"></i>Start/finish stand (flagged)</span>' if g.get('stations') else '') + '</div>')
+    stations = ('<h3 style="font-size:24px;margin-top:22px">Corner stations</h3><p style="font-size:15px;margin:4px 0 0">Know where to look for flags before you go out. The stations are the same in both directions.</p><ul class="stations">'
+                + ''.join(f'<li><b>{E(l)}</b><span>{E(d)}</span></li>' for l, _, _, _, d in g['stations'])
+                + (f'<li><b style="background:var(--red)">S/F</b><span>{E(g.get("sf_station",""))}</span></li>' if g.get('sf_station') else '') + '</ul>') if g.get('stations') else ''
     tips = ''.join(f'<div><h3>{E(h)}</h3><p>{E(p)}</p></div>' for h, p in g['first'])
     links = ''.join(f'<li><a href="{E(u)}" rel="noopener">{E(t)}</a></li>' for t, u in g['links'])
     other = f'<span title="Coming soon">{E(g["other_dir"])} (soon)</span>'
-    vid = (f'<section class="t alt band" id="video"><div class="wrap"><h2>Watch the lap guide</h2><p style="margin-bottom:16px">The same lap on video, with my commentary corner by corner.</p><iframe class="vid" src="https://www.youtube-nocookie.com/embed/{E(g["video"])}" title="Lap guide: {E(g["short"])} {E(g["dir"].lower())}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>') if g['video'] else ''
+    vid = (f'<section class="t alt band" id="video"><div class="wrap"><h2>Watch the lap guide</h2><p style="margin-bottom:16px">The same lap on video, with my commentary corner by corner. In the video I call out the brake boards I use in my car. Don&#39;t start there: pick a marker you&#39;re comfortable with and work it forward.</p><iframe class="vid" src="https://www.youtube-nocookie.com/embed/{E(g["video"])}" title="Lap guide: {E(g["short"])} {E(g["dir"].lower())}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>') if g['video'] else ''
     toc = ['<a href="#map">Turn by turn</a>'] + (['<a href="#video">Video</a>'] if g['video'] else []) + ['<a href="#facts">Quick facts</a>', '<a href="#first">First time here</a>', '<a href="#events">Upcoming events</a>']
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -225,12 +274,13 @@ def guide_page(g):
 
 <section class="t band" id="map">
  <div class="wrap mapgrid">
-  <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.</p></div>
+  <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.</p>{legend}</div>
   <div>
    <h2>The lap, turn by turn</h2>
    <p class="straights" style="margin:-4px 0 12px">{E(g.get('ref_car',''))}</p>
    <ol class="corners">{corners}</ol>
    {soon}
+   {stations}
   </div>
  </div>
 </section>
