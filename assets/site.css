@@ -33,6 +33,7 @@ img{max-width:100%;display:block}
 .socials a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #3a3a3a;border-radius:8px;text-decoration:none;color:#fff;font-weight:600}
 .socials a:hover{border-color:var(--y);color:var(--y)}
 .socials svg{width:18px;height:18px}
-@media(max-width:600px){.site-head .logo img{height:28px}.site-nav{gap:0}.site-nav a{padding:8px 7px;font-size:15px}}
+@media(max-width:600px){.site-head .logo img{height:28px}.site-nav{gap:0}.site-nav a{padding:8px 7px;font-size:15px}.site-nav a.nh,.site-nav .nl{display:none}.site-nav a .ns{display:inline}}
+.site-nav .ns{display:none}
 @media(max-width:600px){.site-head .wrap{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

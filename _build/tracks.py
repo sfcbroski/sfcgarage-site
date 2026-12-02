@@ -1,0 +1,338 @@
+"""Track guide pages. Each guide is data in GUIDES; render_all() writes tracks.html and tracks/<slug>.html.
+Map outlines come from OpenStreetMap raceway ways, chained into a loop in driving order (see tracks/chain.py).
+Corner notes stay empty until Brian supplies them; empty notes hide the corner-by-corner text and show a 'coming soon' line."""
+import json, math, os, html
+HERE = os.path.dirname(os.path.abspath(__file__))
+E = html.escape
+
+GUIDES = [
+ {
+  'slug': 'hallett-ccw', 'track': 'Hallett Motor Racing Circuit', 'short': 'Hallett', 'cal': 'Hallett',
+  'dir': 'Counter-clockwise', 'other_dir': 'Clockwise', 'place': 'Jennings, Oklahoma',
+  'seq': 'tracks/hallett-seq.json', 'sf': (36.2206887, -96.5903679), 'pit': 'Pit Road', 'pitfile': 'tracks/hallett-pit.json',
+  'photo': 'assets/about/miata-341.jpg', 'photo_alt': 'The red #341 Miata on track at Hallett',
+  'title': 'Hallett Counter-Clockwise Track Guide | SFC Garage',
+  'desc': 'A driver\'s guide to Hallett Motor Racing Circuit run counter-clockwise: track map with turn numbers, quick facts, first-visit tips for the paddock, and upcoming events at Hallett.',
+  'intro': ('Hallett is my home track, tucked into the Osage Hills west of Tulsa. It\'s short, hilly and busy: 1.8 miles and 10 turns with more than 80 feet of elevation change. '
+            'It runs in both directions, and each direction is its own track. This guide covers counter-clockwise.'),
+  'facts': [('Length', '1.8 mi (2.9 km)'), ('Turns', '10'), ('Elevation change', '80+ ft'), ('Direction', 'Counter-clockwise (also runs clockwise)'),
+            ('Opened', '1976'), ('Surface', 'Repaved January 2025'), ('Location', '59901 E. 5500 Rd, Jennings, OK 74038'),
+            ('Nearest city', 'About 35 miles west of Tulsa'), ('Track radio', 'HMRC Radio 106.3 FM')],
+  # corners in driving order for this direction: (number, name, notes)
+  'corners': [(1, 'Deadhorse', ''), (2, 'Coyote Corner', ''), (3, 'Snapping Turtle Chicane', ''), (4, 'Dam', ''), (5, 'Bird', ''),
+              (6, "Everybody's Favorite", ''), (7, 'The Good', ''), (8, 'The Bad', ''), (9, 'The Ugly', ''), (10, 'Richard Calhoun', '')],
+  'straights': ['Founders Straight (front straight)', 'Cimarron Straight (back straight)', 'Cannonball Baker Straight', 'Martin House Straight'],
+  'first': [
+   ('Getting in', 'Everyone pays a gate fee at the entrance, drivers and guests alike. The amount depends on the event, so check your event page.'),
+   ('Camping and power', 'Primitive tent or van camping in the paddock is usually free with the gate fee. Paddock electric is $10 (20 amp), $15 (30 amp) or $25 (50 amp) per day, paid first at the tower before you plug in. Quiet time runs 10 PM to 7 AM. Call (918) 356-4814 to reserve a spot or raceport.'),
+   ('Food', 'The Finish Line Cafe is on the first floor of the tower. Off site, there\'s Simple Simon\'s Pizza in Hallett and more choices in Mannford and Sand Springs.'),
+   ('Fuel and parts', 'The nearest station listed by the track is Joe\'s Hallett Grocery, about a mile north on Highway 99. The Hallett Race Shop at the track does service, parts and tires: (918) 356-4816.'),
+   ('Where to stay', 'If you\'d rather not camp, Cushing, Mannford and Sand Springs are the closest towns with lodging.'),
+   ('Rules', 'Read Hallett\'s track rules before you go (linked below), and listen at the drivers\' meeting for pit-in and pit-out procedure for that event.'),
+  ],
+  'links': [('Hallett Motor Racing Circuit', 'https://www.hallettracing.net/'),
+            ('Official track map (paddock and raceports)', 'https://www.hallettracing.net/track-information/track-information/track-map/'),
+            ('Track rules (PDF)', 'https://www.hallettracing.net/wp-content/uploads/2025/02/Hallett_track_rules.pdf'),
+            ('Camping and RV', 'https://www.hallettracing.net/track-information/track-information/camping/'),
+            ('Visitor information', 'https://www.hallettracing.net/track-information/visit/'),
+            ('Hallett video laps', 'https://www.hallettracing.net/track-information/video-laps/')],
+  'badge_off': {9: -34},
+  'video': '',  # YouTube video id of an onboard lap, once Brian picks one
+ },
+]
+
+# Tracks Brian has raced, for the index page. Guide slugs are filled in as guides go live.
+RACED = ['Hallett', 'High Plains Raceway', 'Eagles Canyon', 'MSR Houston', 'COTA', 'Road Atlanta', 'Heartland Park',
+         'Charlotte ROVAL', 'Mid-Ohio', 'Ozarks', 'MSR Cresson', 'Daytona', 'St. Petersburg', 'Canadian Tire Motorsport Park', 'VIR', 'Indianapolis']
+
+
+def _project(seq, extra=()):
+    pts = [p for _, _, g in seq for p in g] + list(extra)
+    lat0 = sum(p[0] for p in pts) / len(pts)
+    k = math.cos(math.radians(lat0))
+    xy = lambda p: (p[1] * k * 111320, -p[0] * 110540)  # metres, y down
+    P = [xy(p) for p in pts]
+    minx, maxx = min(x for x, _ in P), max(x for x, _ in P)
+    miny, maxy = min(y for _, y in P), max(y for _, y in P)
+    W, PAD = 760, 70
+    s = (W - 2 * PAD) / max(maxx - minx, maxy - miny)
+    H = (maxy - miny) * s + 2 * PAD
+    Wd = (maxx - minx) * s + 2 * PAD
+    f = lambda p: ((xy(p)[0] - minx) * s + PAD, (xy(p)[1] - miny) * s + PAD)
+    return f, Wd, H
+
+
+def track_svg(g):
+    seq = json.load(open(os.path.join(HERE, g['seq'])))
+    pit = json.load(open(os.path.join(HERE, g['pitfile']))) if g.get('pitfile') else []
+    f, W, H = _project(seq)
+    loop = []
+    for _, _, pts in seq:
+        for p in pts:
+            q = f(p)
+            if not loop or math.dist(loop[-1], q) > 0.01: loop.append(q)
+    d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in loop) + ' Z'
+    pitd = ('M' + ' L'.join(f'{f(p)[0]:.1f},{f(p)[1]:.1f}' for p in pit)) if pit else ''
+    # outside of the loop is to the right of travel for CCW, left for CW (screen coords, y down)
+    sign = 1 if g['dir'].startswith('Counter') else -1
+    badges = []
+    for name, ref, pts in seq:
+        if not ref: continue
+        q = [f(p) for p in pts]
+        L = [0]
+        for i in range(1, len(q)): L.append(L[-1] + math.dist(q[i - 1], q[i]))
+        half = L[-1] / 2
+        i = next(i for i in range(1, len(q)) if L[i] >= half)
+        mx, my = q[i - 1][0] + (q[i][0] - q[i - 1][0]) * ((half - L[i - 1]) / max(L[i] - L[i - 1], 1e-9)), q[i - 1][1] + (q[i][1] - q[i - 1][1]) * ((half - L[i - 1]) / max(L[i] - L[i - 1], 1e-9))
+        dx, dy = q[-1][0] - q[0][0], q[-1][1] - q[0][1]
+        n = math.hypot(dx, dy) or 1
+        # right-hand normal in screen coords (y down) is (-dy, dx)
+        nx, ny = -dy / n * sign, dx / n * sign
+        off = g.get('badge_off', {}).get(int(ref), 34)
+        bx, by = mx + nx * off, my + ny * off
+        badges.append(f'<g class="tb"><line x1="{mx:.1f}" y1="{my:.1f}" x2="{bx:.1f}" y2="{by:.1f}"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="17"/><text x="{bx:.1f}" y="{by + 6:.1f}">{ref}</text></g>')
+    # start/finish tick and direction arrow on the front straight
+    sx, sy = f(g['sf'])
+    fs = seq[0][2]
+    a, b = f(fs[0]), f(fs[-1])
+    dx, dy = b[0] - a[0], b[1] - a[1]; n = math.hypot(dx, dy); ux, uy = dx / n, dy / n
+    px, py = -uy, ux
+    sf = f'<line class="sf" x1="{sx - px * 16:.1f}" y1="{sy - py * 16:.1f}" x2="{sx + px * 16:.1f}" y2="{sy + py * 16:.1f}"/>'
+    lx, ly = sx - px * 46 * sign, sy - py * 46 * sign
+    sf += f'<text class="lbl" x="{lx:.1f}" y="{ly + 5:.1f}">S/F</text>'
+    ax, ay = sx - ux * 60 + px * 30 * sign, sy - uy * 60 + py * 30 * sign
+    tip = (ax + ux * 36, ay + uy * 36)
+    arrow = (f'<g class="dir"><line x1="{ax:.1f}" y1="{ay:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}"/>'
+             f'<path d="M{tip[0] + ux * 4:.1f},{tip[1] + uy * 4:.1f} L{tip[0] - ux * 10 + px * 7:.1f},{tip[1] - uy * 10 + py * 7:.1f} L{tip[0] - ux * 10 - px * 7:.1f},{tip[1] - uy * 10 - py * 7:.1f} Z"/></g>')
+    return (f'<svg class="tmap" viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-labelledby="tmap-t"><title id="tmap-t">{E(g["track"])} map, {E(g["dir"].lower())}, with turn numbers</title>'
+            f'<path class="edge" d="{d}"/><path class="road" d="{d}"/>' + (f'<path class="pit" d="{pitd}"/>' if pitd else '') +
+            sf + arrow + ''.join(badges) + '</svg>')
+
+
+CSS = '''
+.t-hero{background:var(--y)}
+.t-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+.t-hero .kick{font:italic 800 20px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.t-hero h1{font-size:clamp(40px,5.4vw,66px)}
+.t-hero p{font-size:19px;max-width:56ch}
+.t-hero img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;display:block}
+.dirs{display:inline-flex;gap:6px;background:var(--k);border-radius:99px;padding:5px;margin-top:14px}
+.dirs a,.dirs span{border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px;text-decoration:none;color:#fff}
+.dirs [aria-current]{background:var(--y);color:var(--k)}
+.dirs span{opacity:.6}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.toc a{background:#fff;color:var(--k);text-decoration:none;font-weight:600;border-radius:99px;padding:6px 14px;font-size:15px}
+.t h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:12px}
+.t .wrap>p{max-width:68ch}
+.t.alt{background:#fff}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.facts dt{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+.facts dd{margin:2px 0 0;font:800 22px/1.2 "Barlow Condensed",sans-serif}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.mapbox{background:var(--paper);border-radius:16px;padding:12px}
+@media(min-width:861px){.mapbox{position:sticky;top:16px}}
+.tmap{width:100%;height:auto;display:block}
+.tmap .edge{fill:none;stroke:var(--k);stroke-width:20;stroke-linejoin:round}
+.tmap .road{fill:none;stroke:#6b6b68;stroke-width:12;stroke-linejoin:round}
+.tmap .pit{fill:none;stroke:#9a978e;stroke-width:3;stroke-dasharray:6 5}
+.tmap .sf{stroke:var(--red);stroke-width:6}
+.tmap .lbl{font:800 18px "Barlow Condensed",sans-serif;fill:var(--red);text-anchor:middle}
+.tmap .dir line{stroke:var(--k);stroke-width:4}
+.tmap .dir path{fill:var(--k)}
+.tmap .tb line{stroke:var(--k);stroke-width:2}
+.tmap .tb circle{fill:var(--y);stroke:var(--k);stroke-width:3}
+.tmap .tb text{font:800 19px "Barlow Condensed",sans-serif;text-anchor:middle;fill:var(--k)}
+.mapnote{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.corners{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.corners li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.t.alt .corners li{background:var(--paper)}
+.corners .n{width:36px;height:36px;border-radius:50%;background:var(--y);border:3px solid var(--k);display:grid;place-items:center;font:800 18px "Barlow Condensed",sans-serif}
+.corners b{font:800 21px/1.1 "Barlow Condensed",sans-serif;display:block;margin-top:5px}
+.corners p{margin:4px 0 0;font-size:16px}
+.straights{font-size:15px;color:var(--mute);margin-top:12px}
+.soon{background:var(--k);color:#fff;border-radius:12px;padding:14px 18px;margin-top:14px;font-size:16px}
+.soon b{color:var(--y)}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tips div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.t.alt .tips div{background:var(--paper)}
+.tips h3{font-size:23px;margin-bottom:6px}
+.tips p{margin:0;font-size:16px}
+.links{columns:2;column-gap:32px;padding-left:20px;margin:16px 0 0}
+.links li{margin-bottom:6px}
+.vid{aspect-ratio:16/9;width:100%;max-width:880px;border:0;border-radius:14px;display:block}
+.evs{display:grid;gap:8px;max-width:880px}
+.evs div.e{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-left:6px solid var(--k);border-radius:10px;padding:10px 14px;text-decoration:none}
+.evs .d{font:800 19px "Barlow Condensed",sans-serif}
+.evs .ty{font-size:13px;font-weight:600;background:var(--paper);border-radius:99px;padding:3px 10px}
+.evs .nt{display:block;font-size:14px;color:var(--mute)}
+.cta{background:var(--k);color:#fff}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.cta h2{color:var(--y);font-size:clamp(28px,3.4vw,40px)}
+.cta p{max-width:60ch}
+.cta .btn{background:var(--y);color:var(--k);border-color:var(--y)}
+.cta .btn.alt{background:transparent;color:var(--y)}
+@media(max-width:860px){.t-hero .wrap,.mapgrid{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.tips{grid-template-columns:minmax(0,1fr)}.links{columns:1}.evs div.e{grid-template-columns:1fr auto}.evs .d{grid-column:1/-1}}
+@media(min-width:861px) and (max-width:1100px){.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+'''
+
+
+def guide_page(g):
+    has_notes = any(n for _, _, n in g['corners'])
+    facts = ''.join(f'<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>' for k, v in g['facts'])
+    corners = ''.join(f'<li><span class="n">{n}</span><div><b>{E(name)}</b>' + (f'<p>{E(note)}</p>' if note else '') + '</div></li>' for n, name, note in g['corners'])
+    soon = '' if has_notes else ('<div class="soon"><b>Corner-by-corner notes are coming soon.</b> I\'m writing up braking points, lines and the mistakes I see most, one corner at a time. '
+                                 'Want them sooner? <a href="../coaching.html" style="color:var(--y)">Book a coaching day</a> and I\'ll walk the track with you.</div>')
+    tips = ''.join(f'<div><h3>{E(h)}</h3><p>{E(p)}</p></div>' for h, p in g['first'])
+    links = ''.join(f'<li><a href="{E(u)}" rel="noopener">{E(t)}</a></li>' for t, u in g['links'])
+    other = f'<span title="Coming soon">{E(g["other_dir"])} (soon)</span>'
+    vid = (f'<section class="t alt band" id="video"><div class="wrap"><h2>Onboard lap</h2><iframe class="vid" src="https://www.youtube-nocookie.com/embed/{E(g["video"])}" title="Onboard lap of {E(g["short"])}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>') if g['video'] else ''
+    toc = ['<a href="#map">Map</a>', '<a href="#facts">Quick facts</a>', '<a href="#first">First time here</a>'] + (['<a href="#video">Onboard</a>'] if g['video'] else []) + ['<a href="#events">Upcoming events</a>']
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+{{{{HEAD}}}}
+<title>{E(g['title'])}</title>
+<meta name="description" content="{E(g['desc'])}">
+<style>{CSS}</style>
+</head>
+<body>
+{{{{NAV:tracks}}}}
+<main>
+<section class="t-hero band">
+ <div class="wrap">
+  <div>
+   <p class="kick"><a href="../tracks.html" style="text-decoration:none">Track guides</a> / {E(g['place'])}</p>
+   <h1>{E(g['track'])}</h1>
+   <div class="dirs" aria-label="Direction"><a aria-current="page" href="{E(g['slug'])}.html">{E(g['dir'])}</a>{other}</div>
+   <p style="margin-top:16px">{E(g['intro'])}</p>
+   <nav class="toc" aria-label="On this page">{''.join(toc)}</nav>
+  </div>
+  <img src="../{E(g['photo'])}" alt="{E(g['photo_alt'])}">
+ </div>
+</section>
+
+<section class="t band" id="map">
+ <div class="wrap mapgrid">
+  <div class="mapbox">{track_svg(g)}<p class="mapnote">Drawn from <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a> data. North is up; the arrow shows the direction of travel and the dashed line is pit lane.</p></div>
+  <div>
+   <h2>The lap, turn by turn</h2>
+   <ol class="corners">{corners}</ol>
+   <p class="straights">Straights: {E(', '.join(g['straights']))}.</p>
+   {soon}
+  </div>
+ </div>
+</section>
+
+<section class="t alt band" id="facts">
+ <div class="wrap">
+  <h2>Quick facts</h2>
+  <dl class="facts">{facts}</dl>
+ </div>
+</section>
+
+<section class="t band" id="first">
+ <div class="wrap">
+  <h2>First time at {E(g['short'])}?</h2>
+  <p>The practical stuff for a first visit. Details change, so check with the track or your event organizer before you go. New to track days altogether? Start with <a href="../first-track-day.html">my first track day guide</a>.</p>
+  <div class="tips" style="margin-top:16px">{tips}</div>
+  <h3 style="font-size:24px;margin-top:26px">Useful links</h3>
+  <ul class="links">{links}</ul>
+ </div>
+</section>
+{vid}
+<section class="t{' alt' if not g['video'] else ''} band" id="events">
+ <div class="wrap">
+  <h2>Upcoming events at {E(g['short'])}</h2>
+  <p>From the <a href="../calendar.html">SFC Garage track calendar</a>. The calendar doesn't track direction, so check each event for which way it runs.</p>
+  <div class="evs" id="evs"><p>Loading events…</p></div>
+ </div>
+</section>
+
+<section class="cta band">
+ <div class="wrap">
+  <div><h2>Want help getting around {E(g['short'])}?</h2><p>I coach at track days and race weekends here. We'll walk the track, make a plan for each session and go through your data and video between sessions.</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="../coaching.html">Request coaching</a><a class="btn alt" href="../tracks.html">All track guides</a></div>
+ </div>
+</section>
+</main>
+{{{{FOOT}}}}
+<script src="../data/calendar-data.js"></script>
+<script>
+(function(){{
+ var box=document.getElementById("evs"),S=window.SFC;
+ if(!S){{box.innerHTML='<p>See the <a href="../calendar.html">calendar</a>.</p>';return}}
+ var t=new Date(),today=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+ var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ function fd(s){{var p=s.split("-");return M[+p[1]-1]+" "+(+p[2])}}
+ function esc(s){{return String(s).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
+ var L=S.DATA.trim().split("\\n").map(function(l){{var a=l.split("|");return{{s:a[0],e:a[1]||a[0],sr:a[2],tr:a[3],ty:a[4],nt:a[6]||""}}}}).filter(function(e){{return e.tr==={json.dumps(g['cal'])}&&e.e>=today}}).sort(function(a,b){{return a.s<b.s?-1:1}});
+ if(!L.length){{box.innerHTML='<p>Nothing on the calendar right now. Check back soon.</p>';return}}
+ box.innerHTML=L.slice(0,12).map(function(e){{var y=e.s.slice(0,4);return '<div class="e"><span class="d">'+fd(e.s)+(e.e!==e.s?"–"+(e.e.slice(5,7)===e.s.slice(5,7)?(+e.e.slice(8)):fd(e.e)):"")+", "+y+'</span><span><b title="'+esc((S.FULL&&S.FULL[e.sr])||e.sr)+'">'+esc(e.sr)+'</b><span class="nt">'+esc(e.nt)+'</span></span><span class="ty">'+esc(e.ty)+'</span></div>'}}).join("")+(L.length>12?'<p><a href="../calendar.html">See all '+L.length+' events</a></p>':"");
+}})();
+</script>
+</body>
+</html>
+'''
+
+
+def index_page():
+    live = {g['cal']: g for g in GUIDES}
+    cards = []
+    for g in GUIDES:
+        cards.append(f'<a class="tg live" href="tracks/{E(g["slug"])}.html"><span class="st">Guide</span><b>{E(g["track"])}</b><span>{E(g["dir"])} · {E(g["place"])}</span></a>')
+    rest = [t + (' (' + g['other_dir'].lower() + ')' if t in live else '') for t in RACED]
+    soon = ''.join(f'<li>{E(t)}</li>' for t in rest)
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+{{{{HEAD}}}}
+<title>Track Guides | SFC Garage</title>
+<meta name="description" content="Driver's guides to the tracks I race: maps with turn numbers, quick facts, first-visit tips and upcoming events at each track.">
+<style>
+.ti{{background:var(--y)}}
+.ti h1{{font-size:clamp(40px,5.4vw,66px)}}
+.ti p{{font-size:19px;max-width:60ch}}
+.tgs{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.tg{{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none}}
+.tg.live{{border:3px solid var(--k)}}
+.tg.live:hover{{background:var(--y)}}
+.tg b{{display:block;font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}}
+.tg .st{{display:inline-block;background:var(--k);color:var(--y);font-weight:600;font-size:13px;border-radius:99px;padding:3px 10px}}
+.soonlist{{columns:3;column-gap:28px;padding-left:20px}}
+.soonlist li{{margin-bottom:4px}}
+@media(max-width:860px){{.tgs{{grid-template-columns:minmax(0,1fr)}}.soonlist{{columns:2}}}}
+</style>
+</head>
+<body>
+{{{{NAV:tracks}}}}
+<main>
+<section class="ti band"><div class="wrap">
+ <h1>Track guides</h1>
+ <p>Notes on the tracks I race: a map with turn numbers, quick facts, what to know for your first visit and what's coming up at each one. I'm adding them one track (and one direction) at a time, starting with my home track.</p>
+</div></section>
+<section class="band"><div class="wrap">
+ <div class="tgs">{''.join(cards)}</div>
+ <h2 style="font-size:clamp(28px,3.4vw,40px);margin:36px 0 10px">Coming soon</h2>
+ <p>Other tracks and directions I've raced:</p>
+ <ul class="soonlist">{soon}</ul>
+ <p style="margin-top:20px">Heading to a track that isn't here yet? <a href="coaching.html">Ask me about it</a>.</p>
+</div></section>
+</main>
+{{{{FOOT}}}}
+</body>
+</html>
+'''
+
+
+def guide_links():
+    """{calendar track name: guide path} for the calendar and About page."""
+    return {g['cal']: f"tracks/{g['slug']}.html" for g in GUIDES}
+
+
+def sources():
+    """Return {output_path: html} for build.py to run through its normal template pass."""
+    out = {'tracks.html': index_page()}
+    for g in GUIDES:
+        out[f'tracks/{g["slug"]}.html'] = guide_page(g)
+    return out

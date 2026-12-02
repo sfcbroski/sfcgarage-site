@@ -21,8 +21,8 @@ FORM_ENDPOINT='https://formspree.io/f/mjywnwby'  # Formspree form endpoint for t
 COACH_READY='REPLACE_ME' not in FORM_ENDPOINT
 import re as _re
 def nav(cur):
-    items=[('home','index.html','Home'),('calendar','calendar.html','Track calendar'),*([('coaching','coaching.html','Coaching')] if COACH_READY else []),('about','about.html','About')]
-    links=''.join(f'<a href="{h}"{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
+    items=[('home','index.html','Home'),('calendar','calendar.html','<span class="nl">Track c</span><span class="ns">C</span>alendar'),*([('coaching','coaching.html','Coaching')] if COACH_READY else []),('tracks','tracks.html','<span class="nl">Track guides</span><span class="ns">Tracks</span>'),('about','about.html','About')]
+    links=''.join(f'<a href="{h}"{" class=\"nh\"" if k=="home" else ""}{" aria-current=\"page\"" if k==cur else ""}>{t}</a>' for k,h,t in items)
     return f'<header class="site-head"><div class="wrap"><a class="logo" href="index.html" aria-label="SFC Garage home"><img src="assets/logo-reversed.svg" alt="SFC Garage"></a><nav class="site-nav" aria-label="Main">{links}</nav></div></header>'
 FOOT=f'''<footer class="site-foot"><div class="wrap">
 <div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p><a href="first-track-day.html" style="color:var(--y)">New to track days? Start here</a>.</p><p>Now booking one-on-one coaching.{{{{IF_COACH}}}} <a href="coaching.html" style="color:var(--y)">Request coaching</a>.{{{{/IF_COACH}}}} Trackside support coming later.</p><p><a href="mailto:brian@sfcgarage.com" style="color:var(--y)">brian@sfcgarage.com</a></p></div>
@@ -40,23 +40,34 @@ def add_meta(f,s):
        f'<meta property="og:image:alt" content="{t}">\n<meta name="twitter:card" content="summary_large_image">\n')
     return s.replace('</head>',m+'</head>',1)
 PAGES=[]
-for f in os.listdir(os.path.join(HERE,'src')):
-    if f=='coaching.html' and not COACH_READY: continue
-    s=open(os.path.join(HERE,'src',f)).read()
-    for k in ['home','calendar','coaching','about','none']:
-        s=s.replace('{{NAV:'+k+'}}',nav(k))
-    s=s.replace('{{FOOT}}',FOOT)
+import sys,json as _json; sys.path.insert(0,HERE)
+import tracks as _tracks
+GUIDES_JSON=_json.dumps(_tracks.guide_links())
+def rel(x,up):
+    return _re.sub(r'(href|src)="(?!https?:|#|mailto:|/|\.\./|data:)',r'\1="'+up,x) if up else x
+def render(f,s):
+    up='../'*f.count('/')
+    for k in ['home','calendar','coaching','about','tracks','none']:
+        s=s.replace('{{NAV:'+k+'}}',rel(nav(k),up))
     s=_re.sub(r'\{\{IF_COACH\}\}(.*?)\{\{/IF_COACH\}\}',lambda m:m.group(1) if COACH_READY else '',s,flags=_re.S)
     s=_re.sub(r'\{\{IF_NOCOACH\}\}(.*?)\{\{/IF_NOCOACH\}\}',lambda m:'' if COACH_READY else m.group(1),s,flags=_re.S)
-    s=s.replace('{{FORM_ENDPOINT}}',FORM_ENDPOINT).replace('{{HEAD}}',HEAD).replace('{{FOOT}}',FOOT).replace('{{SOCIALS}}',SOCIALS)
+    foot=_re.sub(r'\{\{IF_COACH\}\}(.*?)\{\{/IF_COACH\}\}',lambda m:m.group(1) if COACH_READY else '',FOOT,flags=_re.S)
+    s=s.replace('{{FOOT}}',rel(foot,up))
+    s=s.replace('{{FORM_ENDPOINT}}',FORM_ENDPOINT).replace('{{HEAD}}',rel(HEAD,up)).replace('{{SOCIALS}}',SOCIALS).replace('{{GUIDES}}',GUIDES_JSON)
     s=add_meta(f,s)
     assert '{{' not in s.replace('{{p.','').replace('{{ ',''), f
-    open(os.path.join(HERE,'..',f),'w').write(s)
+    p=os.path.join(HERE,'..',f); os.makedirs(os.path.dirname(p),exist_ok=True)
+    open(p,'w').write(s)
     if f in OGIMG: PAGES.append(f)
+for f in os.listdir(os.path.join(HERE,'src')):
+    if f=='coaching.html' and not COACH_READY: continue
+    render(f,open(os.path.join(HERE,'src',f)).read())
+for f,s in _tracks.sources().items():
+    OGIMG.setdefault(f,'og-tracks'); render(f,s)
 print('built',os.listdir(os.path.join(HERE,'src')))
 import datetime as _dt
 _today=_dt.date.today().isoformat()
-_order=['index.html','calendar.html','coaching.html','first-track-day.html','about.html']
+_order=['index.html','calendar.html','coaching.html','first-track-day.html','tracks.html',*[f for f in PAGES if f.startswith('tracks/')],'about.html']
 _sm=''.join(f'<url><loc>{SITE}{"" if f=="index.html" else f}</loc><lastmod>{_today}</lastmod></url>' for f in _order if f in PAGES)
 open(os.path.join(HERE,'..','sitemap.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+_sm+'</urlset>\n')
 open(os.path.join(HERE,'..','robots.txt'),'w').write('User-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n')

@@ -156,6 +156,7 @@ footer p{margin:6px 0;max-width:60ch}
 .more{display:inline-flex;align-items:center;height:44px}.adv{display:none}.adv.open{display:flex}
 }
 @media(prefers-reduced-motion:reduce){.tag b{transition:none}}
+.tg-link{font-size:13px;font-weight:600;background:var(--y);color:var(--k);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -248,6 +249,7 @@ const PROJ=(()=>{const r=Math.PI/180,p0=29.5*r,p1=45.5*r,n=(Math.sin(p0)+Math.si
 
 let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem("sfc-stars-v2")||"[]"))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem("sfc-stars-v2",JSON.stringify([...stars]))}catch(e){}};
+const GUIDE={{GUIDES}};
 const F={q:"",types:new Set(),series:new Set(),home:"",rad:0,region:"",star:false,tracks:new Set()};
 const monday=d=>d-((dt(d).getUTCDay()+6)%7);
 const firstMonth=Date.UTC(dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth(),1)/MS;
@@ -341,7 +343,7 @@ const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 function card(e){const d=dist(e),live=e.s<=TODAY;return `<article class="ev${live?" live":""}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
- <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}</div>
+ <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}${GUIDE[e.track]?` <a class="tg-link" href="${GUIDE[e.track]}">Track guide</a>`:""}</div>
  <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
  <div class="acts"><a class="gcal" href="${gcal(e)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>
  <button class="star" data-star="${esc(e.id)}" aria-pressed="${stars.has(e.id)}" title="Save to my events" aria-label="Save to my events">${STAR}</button></div></article>`}
