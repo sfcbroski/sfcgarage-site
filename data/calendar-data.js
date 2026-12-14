@@ -1,7 +1,7 @@
 // SFC Garage track calendar data. Edit dates here; the calendar and home page read this file.
 // Event line format: start|end|series|track|type|format|note|region  (dates YYYY-MM-DD; no pipes or backticks in fields)
 window.SFC=(function(){
-const UPDATED="Dec 1, 2026";
+const UPDATED="Dec 13, 2026";
 const FAM=[["IMSA",["WeatherTech","Pilot Challenge","VP Racing Challenge","Carrera Cup NA","Super Trofeo NA","Mustang Challenge","MX-5 Cup","McLaren Trophy"]],
  ["SRO America",["GT World Challenge","GR Cup"]],
  ["Open wheel",["F1","IndyCar","Indy NXT","USF Pro","NA Formula"]],
@@ -9,10 +9,10 @@ const FAM=[["IMSA",["WeatherTech","Pilot Challenge","VP Racing Challenge","Carre
  ["Endurance",["Champcar","Lucky Dog","WRL","Lemons","AER","ZRS"]],
  ["Sprint & club",["SCCA Hoosier","SCCA Majors","SCCA Runoffs","SCCA Regional","NASA","Gridlife","COMMA","INEX Legends"]],
  ["Vintage",["SVRA","HSR","VRG","VDCA","SOVREN","VARA"]],
- ["HPDE & coaching",["Chin","Hooked On Driving","MassTuning","David Murry","MAX"]]];
-const FULL={"WeatherTech":"WeatherTech SportsCar Championship","Pilot Challenge":"Michelin Pilot Challenge","VP Racing Challenge":"VP Racing SportsCar Challenge","Carrera Cup NA":"Porsche Carrera Cup North America","Super Trofeo NA":"Lamborghini Super Trofeo North America","Mustang Challenge":"Mustang Challenge North America","MX-5 Cup":"Mazda MX-5 Cup","McLaren Trophy":"McLaren Trophy America","GT World Challenge":"GT World Challenge America","GR Cup":"Toyota GR Cup","Ferrari Challenge":"Ferrari Challenge North America","Porsche Sprint Challenge":"Porsche Sprint Challenge North America","SCCA Hoosier":"SCCA Hoosier Super Tour","SCCA Majors":"SCCA U.S. Majors Tour","Lemons":"24 Hours of Lemons","WRL":"World Racing League","SCCA Regional":"SCCA Regional road racing","SCCA Runoffs":"SCCA National Championship Runoffs","IndyCar":"NTT IndyCar Series","Indy NXT":"Indy NXT by Firestone","USF Pro":"USF Pro Championships (USF Pro 2000, USF2000, USF Juniors)","F1":"Formula 1 (US rounds)","NA Formula":"NA Formula ladder (NAJr, NA4, NA3) at Racing America weekends","Trans Am":"Trans Am Series National Championship (TA/GT, TA2)","Trans Am West":"Trans Am Western Championship","Radical Cup":"Radical Cup North America","SVRA":"Sportscar Vintage Racing Association","HSR":"Historic Sportscar Racing","VRG":"Vintage Racer Group","VDCA":"Vintage Drivers Club of America","SOVREN":"Society of Vintage Racing Enthusiasts (Pacific NW)","VARA":"Vintage Auto Racing Association (SoCal)","Hooked On Driving":"Hooked On Driving HPDE","MassTuning":"MassTuning TrackFest (Northeast)","NASA":"National Auto Sport Association","COMMA":"COMMA club racing at Hallett (run what you brung)","INEX Legends":"INEX road course racing for Legend Cars and Bandoleros","David Murry":"David Murry Track Days (experienced drivers)"};
-const WAITING=[["NASA","Utah, Rocky Mountain, Mid-Atlantic, Southeast, Mid-South, Gulf South and Nevada 2027 calendars not posted yet; Northeast is preliminary"],["SCCA Regional","More regions post 2027 regionals through winter (Texas, Oklahoma, Arkansas and others not up yet)"],["Track Night in America","2027 SCCA Track Night schedule not posted yet"],["Xtreme Speed","2027 track day schedule not posted yet"],["Radical Cup","Two Southeast rounds (May 20-22, Sep 9-12) venues TBC"],["AER","2027 calendar not posted yet"],["ZRS","2027 calendar not posted yet"],["MAX","2027 dates not posted yet"],["Chin","Only Watkins Glen 2027 dates posted so far"],["Super Trofeo NA","Round 6 and the World Final still TBA"],["Gridlife","Special Stage at Road Atlanta (May) has no dates yet"],["MX-5 Cup","March round venue TBA"],["McLaren Trophy","Miami (F1) date TBA"],["INEX Legends","Other 2027 road course rounds (e.g. Northeast NHMS/Thompson series) not posted yet"]];
-const TRACKS={"AMP":[34.4331,-84.1765,"GA"],"Arlington":[32.7473,-97.0945,"TX"],"Attesa":[32.8123,-111.8277,"AZ"],"Autobahn":[41.4552,-88.1194,"IL"],"Barber":[33.5329,-86.6202,"AL"],"Blackhawk Farms":[42.4879,-89.1167,"IL"],"Brainerd":[46.4178,-94.2849,"MN"],"Burt Brothers":[40.5849,-112.3734,"UT"],"Buttonwillow":[35.4895,-119.5446,"CA"],"Charlotte ROVAL":[35.3525,-80.683,"NC"],"Chuckwalla":[33.7542,-115.32,"CA"],"CMP":[34.4882,-80.5961,"SC"],"Connellsville":[39.959,-79.6573,"PA"],"COTA":[30.1331,-97.6403,"TX"],"CTMP":[44.055,-78.6795,"ON"],"Daytona":[29.1921,-81.0678,"FL"],"Detroit":[42.3309,-83.0359,"MI"],"Dominion":[38.1388,-77.5046,"VA"],"ECR":[33.364,-97.4259,"TX"],"Firebird":[33.2706,-111.97,"AZ"],"Gingerman":[42.4063,-86.1417,"MI"],"Grattan":[43.093,-85.388,"MI"],"Hallett":[36.2179,-96.5896,"OK"],"Harris Hill":[29.9205,-97.8746,"TX"],"Hedge Hollow":[38.397,-94.351,"MO"],"High Plains":[39.736,-103.8929,"CO"],"Homestead":[25.4535,-80.4093,"FL"],"Inde":[32.247,-109.955,"AZ"],"Indy":[39.7904,-86.2337,"IN"],"IRP":[39.8128,-86.3412,"IN"],"Kansas":[39.1157,-94.8311,"KS"],"La Junta":[37.9809,-103.5425,"CO"],"Laguna Seca":[36.5879,-121.7549,"CA"],"Las Vegas Strip":[36.1147,-115.1728,"NV"],"Lime Rock":[41.9291,-73.3893,"CT"],"Long Beach":[33.7631,-118.1862,"CA"],"LVMS":[36.2719,-115.0103,"NV"],"Miami":[25.9581,-80.2389,"FL"],"Mid-Ohio":[40.6892,-82.6361,"OH"],"Milwaukee Mile":[43.0197,-88.0131,"WI"],"MSR Cresson":[32.524,-97.6166,"TX"],"MSR Houston":[29.2779,-95.4235,"TX"],"NCM":[37.0006,-86.3684,"KY"],"Nelson Ledges":[41.31,-81.0149,"OH"],"NHMS":[43.3627,-71.4606,"NH"],"NJMP":[39.359,-75.0615,"NJ"],"NOLA":[29.8871,-90.1968,"LA"],"Ozarks":[38.268,-92.893,"MO"],"Pacific Raceway":[47.3234,-122.1522,"WA"],"Palmer":[42.1878,-72.3085,"MA"],"Phoenix":[33.3747,-112.3115,"AZ"],"Pocono":[41.0611,-75.5084,"PA"],"Portland":[45.5968,-122.6867,"OR"],"Pueblo":[38.3021,-104.6766,"CO"],"Radford":[33.268,-111.979,"AZ"],"Ridge":[47.2539,-123.1957,"WA"],"Road America":[43.8056,-87.9917,"WI"],"Road Atlanta":[34.1523,-83.8148,"GA"],"Roebling Road":[32.1684,-81.322,"GA"],"Sebring":[27.4501,-81.3534,"FL"],"Sonoma":[38.161,-122.4547,"CA"],"Spokane":[47.665,-117.57,"WA"],"St. Petersburg":[27.7676,-82.6286,"FL"],"Summit Point":[39.242,-77.9733,"WV"],"Thermal":[33.64,-116.165,"CA"],"Thompson":[41.9808,-71.8269,"CT"],"Thunderhill":[39.5385,-122.3319,"CA"],"VIR":[36.568,-79.2092,"VA"],"Waterford Hills":[42.7053,-83.4012,"MI"],"Watkins Glen":[42.3412,-76.9285,"NY"],"Willow Springs":[34.8717,-118.264,"CA"],"World Wide Tech":[38.6508,-90.1353,"IL"]};
+ ["HPDE & coaching",["Chin","Hooked On Driving","MassTuning","David Murry","MAX","Track Night"]]];
+const FULL={"WeatherTech":"WeatherTech SportsCar Championship","Pilot Challenge":"Michelin Pilot Challenge","VP Racing Challenge":"VP Racing SportsCar Challenge","Carrera Cup NA":"Porsche Carrera Cup North America","Super Trofeo NA":"Lamborghini Super Trofeo North America","Mustang Challenge":"Mustang Challenge North America","MX-5 Cup":"Mazda MX-5 Cup","McLaren Trophy":"McLaren Trophy America","GT World Challenge":"GT World Challenge America","GR Cup":"Toyota GR Cup","Ferrari Challenge":"Ferrari Challenge North America","Porsche Sprint Challenge":"Porsche Sprint Challenge North America","SCCA Hoosier":"SCCA Hoosier Super Tour","SCCA Majors":"SCCA U.S. Majors Tour","Lemons":"24 Hours of Lemons","WRL":"World Racing League","SCCA Regional":"SCCA Regional road racing","SCCA Runoffs":"SCCA National Championship Runoffs","IndyCar":"NTT IndyCar Series","Indy NXT":"Indy NXT by Firestone","USF Pro":"USF Pro Championships (USF Pro 2000, USF2000, USF Juniors)","F1":"Formula 1 (US rounds)","NA Formula":"NA Formula ladder (NAJr, NA4, NA3) at Racing America weekends","Trans Am":"Trans Am Series National Championship (TA/GT, TA2)","Trans Am West":"Trans Am Western Championship","Radical Cup":"Radical Cup North America","SVRA":"Sportscar Vintage Racing Association","HSR":"Historic Sportscar Racing","VRG":"Vintage Racer Group","VDCA":"Vintage Drivers Club of America","SOVREN":"Society of Vintage Racing Enthusiasts (Pacific NW)","VARA":"Vintage Auto Racing Association (SoCal)","Hooked On Driving":"Hooked On Driving HPDE","MassTuning":"MassTuning TrackFest (Northeast)","NASA":"National Auto Sport Association","COMMA":"COMMA club racing at Hallett (run what you brung)","INEX Legends":"INEX road course racing for Legend Cars and Bandoleros","David Murry":"David Murry Track Days (experienced drivers)","Track Night":"SCCA Track Night in America"};
+const WAITING=[["NASA","Utah and Rocky Mountain 2027 calendars not posted yet; Mid-South, Gulf South, Nevada and Northwest partial; most Northeast dates still preliminary"],["SCCA Regional","More regions post 2027 regionals through winter (Texas, Oklahoma, Arkansas and others not up yet)"],["Track Night","2027 SCCA Track Night schedule only partly posted (Las Vegas, NJMP so far)"],["Xtreme Speed","2027 track day schedule not posted yet"],["AER","2027 calendar not posted yet"],["ZRS","2027 calendar not posted yet"],["MAX","Only the open test days before WRL rounds posted so far"],["Chin","Only Watkins Glen 2027 dates posted so far"],["MX-5 Cup","March round venue TBA"],["McLaren Trophy","Miami (F1) date TBA"],["INEX Legends","Other 2027 road course rounds (e.g. Northeast NHMS/Thompson series) not posted yet"]];
+const TRACKS={"AMP":[34.4331,-84.1765,"GA"],"Arlington":[32.7473,-97.0945,"TX"],"Attesa":[32.8123,-111.8277,"AZ"],"Autobahn":[41.4552,-88.1194,"IL"],"Barber":[33.5329,-86.6202,"AL"],"Blackhawk Farms":[42.4879,-89.1167,"IL"],"Brainerd":[46.4178,-94.2849,"MN"],"Burt Brothers":[40.5849,-112.3734,"UT"],"Buttonwillow":[35.4895,-119.5446,"CA"],"Charlotte ROVAL":[35.3525,-80.683,"NC"],"Chuckwalla":[33.7542,-115.32,"CA"],"CMP":[34.4882,-80.5961,"SC"],"Connellsville":[39.959,-79.6573,"PA"],"COTA":[30.1331,-97.6403,"TX"],"CTMP":[44.055,-78.6795,"ON"],"Daytona":[29.1921,-81.0678,"FL"],"Detroit":[42.3309,-83.0359,"MI"],"Dominion":[38.1388,-77.5046,"VA"],"ECR":[33.364,-97.4259,"TX"],"Firebird":[33.2706,-111.97,"AZ"],"Gingerman":[42.4063,-86.1417,"MI"],"Grattan":[43.093,-85.388,"MI"],"Hallett":[36.2179,-96.5896,"OK"],"Harris Hill":[29.9205,-97.8746,"TX"],"Hedge Hollow":[38.397,-94.351,"MO"],"High Plains":[39.736,-103.8929,"CO"],"Homestead":[25.4535,-80.4093,"FL"],"Inde":[32.247,-109.955,"AZ"],"Indy":[39.7904,-86.2337,"IN"],"IRP":[39.8128,-86.3412,"IN"],"Kansas":[39.1157,-94.8311,"KS"],"La Junta":[37.9809,-103.5425,"CO"],"Laguna Seca":[36.5879,-121.7549,"CA"],"Las Vegas Strip":[36.1147,-115.1728,"NV"],"Lime Rock":[41.9291,-73.3893,"CT"],"Long Beach":[33.7631,-118.1862,"CA"],"LVMS":[36.2719,-115.0103,"NV"],"Miami":[25.9581,-80.2389,"FL"],"Mid-Ohio":[40.6892,-82.6361,"OH"],"Milwaukee Mile":[43.0197,-88.0131,"WI"],"MSR Cresson":[32.524,-97.6166,"TX"],"MSR Houston":[29.2779,-95.4235,"TX"],"NCM":[37.0006,-86.3684,"KY"],"Nelson Ledges":[41.31,-81.0149,"OH"],"NHMS":[43.3627,-71.4606,"NH"],"NJMP":[39.359,-75.0615,"NJ"],"NOLA":[29.8871,-90.1968,"LA"],"Ozarks":[38.268,-92.893,"MO"],"NCCAR":[36.4499,-77.5594,"NC"],"Nashville Superspeedway":[36.0457,-86.4126,"TN"],"Oregon Raceway Park":[45.36,-120.748,"OR"],"Spring Mountain":[36.143,-115.92,"NV"],"Pacific Raceway":[47.3234,-122.1522,"WA"],"Palmer":[42.1878,-72.3085,"MA"],"Phoenix":[33.3747,-112.3115,"AZ"],"Pocono":[41.0611,-75.5084,"PA"],"Portland":[45.5968,-122.6867,"OR"],"Pueblo":[38.3021,-104.6766,"CO"],"Radford":[33.268,-111.979,"AZ"],"Ridge":[47.2539,-123.1957,"WA"],"Road America":[43.8056,-87.9917,"WI"],"Road Atlanta":[34.1523,-83.8148,"GA"],"Roebling Road":[32.1684,-81.322,"GA"],"Sebring":[27.4501,-81.3534,"FL"],"Sonoma":[38.161,-122.4547,"CA"],"Spokane":[47.665,-117.57,"WA"],"St. Petersburg":[27.7676,-82.6286,"FL"],"Summit Point":[39.242,-77.9733,"WV"],"Thermal":[33.64,-116.165,"CA"],"Thompson":[41.9808,-71.8269,"CT"],"Thunderhill":[39.5385,-122.3319,"CA"],"VIR":[36.568,-79.2092,"VA"],"Waterford Hills":[42.7053,-83.4012,"MI"],"Watkins Glen":[42.3412,-76.9285,"NY"],"Willow Springs":[34.8717,-118.264,"CA"],"World Wide Tech":[38.6508,-90.1353,"IL"]};
 const DATA=`
 # start|end|series|track|type|format|note|region
 2026-11-28|2026-11-29|Chin|Road Atlanta|HST|||
@@ -49,21 +49,26 @@ const DATA=`
 2027-01-28|2027-01-31|WeatherTech|Daytona|Pro|24 hrs|Rolex 24 at Daytona|
 2027-01-29|2027-01-31|INEX Legends|Charlotte ROVAL|Sprint||Carolina ROVAL Series Rds 4-6|
 2027-01-29|2027-01-31|NASA|Attesa|Sprint||Southwest Speed Festival, race, TT and TA only (no HPDE)|Arizona
-2027-01-29|2027-01-31|NASA|MSR Houston|Sprint|||Texas
 2027-01-30|2027-01-31|Lemons|Barber|Enduro|||
+2027-01-30|2027-01-31|NASA|MSR Houston|Sprint|||Texas
 2027-02-02|2027-02-03|David Murry|Sebring|HST||Standard $1,599 or Standard+Unrestricted $2,999|
 2027-02-05|2027-02-06|Champcar|Road Atlanta|Enduro|14 hrs|Road Atlanta 14-Hour|
 2027-02-05|2027-02-07|VDCA|Roebling Road|Sprint||Racing into Spring|
 2027-02-05|2027-02-07|WRL|ECR|Enduro||Season opener|
 2027-02-10|2027-02-14|HSR|Sebring|Sprint||Classic 12 Hour and Sebring Historics|
 2027-02-12|2027-02-13|Lucky Dog|Sonoma|Enduro|||
+2027-02-12|2027-02-14|NASA|CMP|Sprint||Cupids Cup|Southeast
+2027-02-12|2027-02-14|NASA|NOLA|Sprint||With Friday open track|Gulf South
 2027-02-13|2027-02-14|SCCA Majors|Attesa|Sprint|||Western
 2027-02-16|2027-02-17|NASA|Inde|Sprint|||Northwest
 2027-02-19|2027-02-21|SCCA Regional|Roebling Road|Sprint||Drivers' School and Regional|Buccaneer
 2027-02-19|2027-02-21|SCCA Regional|Sebring|Sprint||Test day, Enduro, Regional|Central Florida
 2027-02-20|2027-02-21|Hooked On Driving|AMP|HST|||
+2027-02-20|2027-02-21|NASA|Nashville Superspeedway|Sprint||Roval, CCW|Mid-South
 2027-02-20|2027-02-21|SCCA Hoosier|Buttonwillow|Sprint|||Western
+2027-02-21|2027-02-21|Track Night|LVMS|HST|||
 2027-02-23|2027-02-23|David Murry|Sebring|HST||Single-day test, limited attendance, $3,499|
+2027-02-25|2027-02-25|MAX|Barber|HST||Open test day before WRL|
 2027-02-25|2027-02-28|Radical Cup|Sebring|Pro|||
 2027-02-26|2027-02-28|INEX Legends|Charlotte ROVAL|Sprint||Carolina ROVAL Series Rds 7-9, National Qualifier Sun|
 2027-02-26|2027-02-28|NASA|MSR Cresson|Sprint|||Texas
@@ -86,6 +91,7 @@ const DATA=`
 2027-03-12|2027-03-14|COMMA|Hallett|Sprint||Rd 1 Get the Rust Off, season awards banquet Sat; plus HMRC High Speed Touring Rd 1|
 2027-03-12|2027-03-14|Hooked On Driving|Ozarks|HST|||
 2027-03-12|2027-03-13|IndyCar|Phoenix|Pro||Oval|
+2027-03-12|2027-03-14|NASA|VIR|Sprint||March to Grid, Full Course; crossover|Mid-Atlantic/Southeast
 2027-03-13|2027-03-14|Champcar|Dominion|Enduro|8+7 hrs|Old Dominion 8+7|
 2027-03-13|2027-03-13|NASA|Hedge Hollow|HST||Track day|MidAmerica
 2027-03-13|2027-03-14|NASA|Sonoma|Sprint|||NorCal
@@ -104,7 +110,7 @@ const DATA=`
 2027-03-19|2027-03-21|IndyCar|Arlington|Pro|||
 2027-03-19|2027-03-21|NASA|NJMP|HST||HPDE and competition school (Lightning)|Northeast
 2027-03-19|2027-03-21|NASA|NCM|Sprint|||Great Lakes
-2027-03-19|2027-03-21|NASA|Ozarks|Enduro|8+7 hrs|TREC endurance, with open track day|MidAmerica
+2027-03-19|2027-03-20|NASA|Ozarks|Enduro|10 hrs|TREC 10-hour, Friday open track and test day|MidAmerica
 2027-03-20|2027-03-21|Lemons|NOLA|Enduro|||
 2027-03-20|2027-03-21|Lucky Dog|Harris Hill|Enduro||New for 2027|
 2027-03-20|2027-03-21|MassTuning|Thompson|HST|||
@@ -123,6 +129,7 @@ const DATA=`
 2027-04-02|2027-04-04|Indy NXT|Barber|Pro||Doubleheader|
 2027-04-02|2027-04-04|IndyCar|Barber|Pro|||
 2027-04-02|2027-04-04|McLaren Trophy|Barber|Pro||With IndyCar|
+2027-04-02|2027-04-04|NASA|Roebling Road|Sprint||Spring Brake|Southeast
 2027-04-02|2027-04-04|SCCA Hoosier|VIR|Sprint||With test day; dual conference|Northeast
 2027-04-02|2027-04-04|VP Racing Challenge|Barber|Pro|2 hrs|With IndyCar|
 2027-04-02|2027-04-04|WRL|Thunderhill|Enduro|25 hrs|25 Hours of Thunderhill, with GRIDLIFE|
@@ -139,6 +146,7 @@ const DATA=`
 2027-04-10|2027-04-11|Lemons|Mid-Ohio|Enduro|||
 2027-04-10|2027-04-11|MassTuning|Thompson|HST|||
 2027-04-10|2027-04-10|NASA|Lime Rock|HST||HPDE only|Northeast
+2027-04-10|2027-04-11|NASA|Summit Point|Sprint||Spring Rumble, Main Course|Mid-Atlantic
 2027-04-10|2027-04-11|SCCA Majors|World Wide Tech|Sprint|||Mid-States
 2027-04-10|2027-04-11|SCCA Regional|Portland|Sprint||Triple Regional / Vintage|Oregon
 2027-04-16|2027-04-18|Carrera Cup NA|Long Beach|Pro||With IndyCar and IMSA|
@@ -146,6 +154,7 @@ const DATA=`
 2027-04-16|2027-04-18|IndyCar|Long Beach|Pro|||
 2027-04-16|2027-04-18|MassTuning|Watkins Glen|HST|||
 2027-04-16|2027-04-18|NASA|Mid-Ohio|Sprint|||Great Lakes
+2027-04-16|2027-04-18|NASA|Pacific Raceway|Sprint||Fri comp school|Northwest
 2027-04-16|2027-04-18|SCCA Regional|Blackhawk Farms|Sprint||CenDiv Drivers' School and Double Regional|Milwaukee
 2027-04-16|2027-04-18|SCCA Regional|La Junta|Sprint||Ice Breaker Regional and Drivers' School|Colorado
 2027-04-16|2027-04-17|WeatherTech|Long Beach|Pro|100 min|GTP and GTD only|
@@ -155,14 +164,17 @@ const DATA=`
 2027-04-17|2027-04-18|NASA|Buttonwillow|Sprint|||SoCal
 2027-04-17|2027-04-18|SCCA Majors|Summit Point|Sprint|||Northeast
 2027-04-17|2027-04-18|SCCA Regional|Roebling Road|Sprint||Regional|Buccaneer
+2027-04-20|2027-04-20|Track Night|NJMP|HST||Lightning|
 2027-04-21|2027-04-22|David Murry|Watkins Glen|HST||Limited attendance, $6,999|
 2027-04-22|2027-04-25|HSR|Road Atlanta|Sprint||The Mitty|
-2027-04-23|2027-04-25|NASA|Watkins Glen|Sprint||Preliminary date|Northeast
+2027-04-23|2027-04-25|NASA|Watkins Glen|Sprint|||Northeast
 2027-04-24|2027-04-25|Lemons|CMP|Enduro||Lemons Block Party|
 2027-04-24|2027-04-25|Lucky Dog|Ridge|Enduro||Podium the Ridge|
 2027-04-24|2027-04-25|NASA|Sebring|Sprint|||Florida
+2027-04-24|2027-04-25|NASA|Spring Mountain|Sprint||Charleston Peak config|Nevada
 2027-04-24|2027-04-25|SCCA Hoosier|Hallett|Sprint||Green Country Grand Prix; dual conference|Mid-States
 2027-04-24|2027-04-25|SCCA Majors|Sonoma|Sprint|||Western
+2027-04-29|2027-04-29|MAX|Road America|HST||Open test day before WRL|
 2027-04-29|2027-05-02|NA Formula|Sonoma|Pro|||
 2027-04-29|2027-05-01|SVRA|Sonoma|Sprint|||
 2027-04-29|2027-05-02|Trans Am|Sonoma|Pro||With TA West|
@@ -170,6 +182,7 @@ const DATA=`
 2027-04-30|2027-05-02|F1|Miami|Pro|||
 2027-04-30|2027-05-02|MX-5 Cup|Laguna Seca|Pro|||
 2027-04-30|2027-05-02|Mustang Challenge|Laguna Seca|Pro|||
+2027-04-30|2027-05-02|NASA|CMP|Sprint||Sinko De Mayo|Southeast
 2027-04-30|2027-05-02|SCCA Regional|Sebring|Sprint||Drivers' School and Regional|Central Florida
 2027-04-30|2027-05-02|SCCA Regional|VIR|Sprint||Test day and Regional|North Carolina
 2027-04-30|2027-05-02|Super Trofeo NA|Laguna Seca|Pro|||
@@ -204,15 +217,19 @@ const DATA=`
 2027-05-15|2027-05-16|SCCA Regional|NHMS|Sprint||Opening Weekend Regional and Club Race Experience|New England
 2027-05-17|2027-05-18|Chin|Watkins Glen|HST|||
 2027-05-20|2027-05-23|Ferrari Challenge|COTA|Pro|||
+2027-05-20|2027-05-22|Radical Cup|Road Atlanta|Pro||With GRIDLIFE Special Stage ATL|
 2027-05-20|2027-05-23|SVRA|Road America|Sprint|||
 2027-05-21|2027-05-23|GR Cup|Watkins Glen|Pro||First GR Cup visit to the Glen|
 2027-05-21|2027-05-23|GT World Challenge|Watkins Glen|Pro|3 hrs|SRO's return to the Glen|
+2027-05-21|2027-05-22|Gridlife|Road Atlanta|Sprint||GRIDLIFE Special Stage ATL, with Radical Cup|
 2027-05-21|2027-05-23|NASA|Mid-Ohio|Sprint|||Great Lakes
 2027-05-21|2027-05-23|Porsche Sprint Challenge|Barber|Pro|||
 2027-05-22|2027-05-23|Lemons|Hallett|Enduro||Lemons Hallettosis; Friday test day by HMRC|
 2027-05-22|2027-05-23|Lucky Dog|Buttonwillow|Enduro||Doggone Buttonwillow|
 2027-05-22|2027-05-23|NASA|Willow Springs|Sprint|||SoCal
 2027-05-22|2027-05-23|SCCA Majors|Pueblo|Sprint|||Mid-States
+2027-05-22|2027-05-23|SCCA Regional|Thunderhill|Sprint||Regional with GRM Cup|San Francisco
+2027-05-23|2027-05-23|NASA|Portland|Sprint||One-day event|Northwest
 2027-05-27|2027-05-29|SVRA|Lime Rock|Sprint|||
 2027-05-27|2027-05-29|Trans Am|Lime Rock|Pro|||
 2027-05-27|2027-05-28|USF Pro|IRP|Pro||Oval|
@@ -227,6 +244,7 @@ const DATA=`
 2027-05-29|2027-05-30|SCCA Majors|MSR Houston|Sprint|||Southern
 2027-05-29|2027-05-30|SCCA Majors|Pacific Raceway|Sprint|||Western
 2027-05-29|2027-05-30|SCCA Regional|Waterford Hills|Sprint||Jerry Shiloff Memorial Regionals|Detroit
+2027-06-03|2027-06-03|MAX|Daytona|HST||Open test day before WRL|
 2027-06-04|2027-06-06|Gridlife|Gingerman|Sprint||GRIDLIFE Midwest Festival|
 2027-06-04|2027-06-06|Indy NXT|Detroit|Pro|||
 2027-06-04|2027-06-06|IndyCar|Detroit|Pro|||
@@ -264,8 +282,9 @@ const DATA=`
 2027-06-17|2027-06-20|Trans Am|Mid-Ohio|Pro|||
 2027-06-18|2027-06-20|GR Cup|Road Atlanta|Pro|||
 2027-06-18|2027-06-20|GT World Challenge|Road Atlanta|Pro|3 hrs||
-2027-06-18|2027-06-19|NASA|Gingerman|Sprint||Confirm dates on the region site|Great Lakes
+2027-06-18|2027-06-20|NASA|Gingerman|Sprint||With TREC 4 hour and comp school|Great Lakes
 2027-06-18|2027-06-20|SCCA Hoosier|Watkins Glen|Sprint|||Northeast
+2027-06-19|2027-06-20|NASA|Summit Point|Sprint||June Joust|Mid-Atlantic
 2027-06-19|2027-06-19|SCCA Regional|Portland|Sprint||Double Regional / Vintage (1 day)|Oregon
 2027-06-24|2027-06-27|Ferrari Challenge|CTMP|Pro|||
 2027-06-24|2027-06-27|MX-5 Cup|Road America|Pro||With IndyCar, XPEL Grand Prix|
@@ -286,15 +305,18 @@ const DATA=`
 2027-06-25|2027-06-27|SVRA|Portland|Sprint|||
 2027-06-25|2027-06-27|Trans Am West|Portland|Pro||Doubleheader|
 2027-06-26|2027-06-27|NASA|Hedge Hollow|Sprint||Outer loop|MidAmerica
+2027-06-26|2027-06-27|NASA|Oregon Raceway Park|Sprint|||Northwest
 2027-06-26|2027-06-27|SCCA Majors|Connellsville|Sprint||Pending government approval|Northeast
 2027-06-26|2027-06-27|SCCA Majors|Roebling Road|Sprint|||Southeast
 2027-07-01|2027-07-04|USF Pro|Mid-Ohio|Pro|||
 2027-07-02|2027-07-04|Indy NXT|Mid-Ohio|Pro||Doubleheader|
 2027-07-02|2027-07-04|IndyCar|Mid-Ohio|Pro|||
+2027-07-02|2027-07-04|NASA|CMP|Sprint||Firecracker Run|Southeast
 2027-07-02|2027-07-04|Porsche Sprint Challenge|Watkins Glen|Pro||Plus 100-min Endurance Challenge race|
 2027-07-02|2027-07-04|SVRA|Pacific Raceway|Sprint|||
 2027-07-02|2027-07-04|Trans Am West|Pacific Raceway|Pro||Doubleheader|
 2027-07-02|2027-07-04|VP Racing Challenge|Watkins Glen|Pro|3 hrs||
+2027-07-03|2027-07-04|Hooked On Driving|NCCAR|HST||July 4th Weekend Bash|
 2027-07-03|2027-07-04|SCCA Majors|High Plains|Sprint|||Mid-States
 2027-07-03|2027-07-04|SCCA Regional|Blackhawk Farms|Sprint||Fire Cracker Regional|Milwaukee
 2027-07-05|2027-07-06|Chin|Watkins Glen|HST|||
@@ -308,8 +330,8 @@ const DATA=`
 2027-07-10|2027-07-11|Champcar|High Plains|Enduro||Mile High Mayhem|
 2027-07-10|2027-07-11|SCCA Majors|Ozarks|Sprint|||Mid-States
 2027-07-14|2027-07-15|David Murry|VIR|HST||Limited attendance, $6,999|
+2027-07-14|2027-07-18|NASA|Sonoma|Sprint||NASA Championships|National
 2027-07-15|2027-07-19|Ferrari Challenge|Indy|Pro|||
-2027-07-15|2027-07-18|NASA|Sonoma|Sprint||NASA Championships|National
 2027-07-15|2027-07-18|Radical Cup|Watkins Glen|Pro|||
 2027-07-15|2027-07-18|Trans Am|Watkins Glen|Pro|||
 2027-07-16|2027-07-17|NASA|Lime Rock|Sprint||Preliminary date|Northeast
@@ -319,6 +341,7 @@ const DATA=`
 2027-07-17|2027-07-18|SCCA Majors|Gingerman|Sprint|||Northern
 2027-07-17|2027-07-18|SCCA Regional|Road Atlanta|Sprint||Regional|Atlanta
 2027-07-19|2027-07-20|David Murry|Road America|HST||Limited attendance, $6,999|
+2027-07-22|2027-07-22|MAX|Road Atlanta|HST||Open test day before WRL|
 2027-07-23|2027-07-24|Champcar|Lime Rock|Enduro||New England Enduro (Fri/Sat)|
 2027-07-23|2027-07-25|Gridlife|Watkins Glen|Sprint||Summer Apex, with Mustang Cup USA|
 2027-07-23|2027-07-25|NASA|Ozarks|Sprint||Outer loop|MidAmerica
@@ -337,6 +360,7 @@ const DATA=`
 2027-07-30|2027-08-01|SCCA Regional|Daytona|Sprint||Test day and Regional|Central Florida
 2027-07-30|2027-08-01|SCCA Regional|Watkins Glen|Sprint||July Sprints Regional|Glen
 2027-07-31|2027-08-01|Champcar|VIR|Enduro||VIR Full Course|
+2027-07-31|2027-08-01|Hooked On Driving|CMP|HST||Summer of Speed|
 2027-07-31|2027-08-01|NASA|Sebring|Sprint|||Florida
 2027-08-05|2027-08-07|Carrera Cup NA|Road America|Pro||Moved with the IMSA weekend from Jul 28–31|
 2027-08-05|2027-08-08|Pilot Challenge|Road America|Pro|2 hrs|Moved with the IMSA weekend|
@@ -350,6 +374,7 @@ const DATA=`
 2027-08-13|2027-08-15|NASA|NJMP|Sprint||Thunderbolt, preliminary date|Northeast
 2027-08-13|2027-08-15|VP Racing Challenge|Road America|Pro|2 hrs||
 2027-08-14|2027-08-15|SCCA Regional|Homestead|Sprint||Double Regional|Florida
+2027-08-19|2027-08-19|MAX|Watkins Glen|HST||Open test day before WRL|
 2027-08-20|2027-08-21|Gridlife|Lime Rock|Sprint||Circuit Legends|
 2027-08-20|2027-08-22|INEX Legends|Charlotte ROVAL|Sprint||ROVAL Rumble, plus Bandolero Road Course Nationals|
 2027-08-20|2027-08-22|MX-5 Cup|VIR|Pro|||
@@ -391,6 +416,7 @@ const DATA=`
 2027-09-04|2027-09-05|Lemons|Gingerman|Enduro|||
 2027-09-04|2027-09-05|SOVREN|Portland|Sprint||Columbia River Classic|
 2027-09-06|2027-09-07|Chin|Watkins Glen|HST||Labor Day at the Glen|
+2027-09-09|2027-09-12|Radical Cup|VIR|Pro||Season finale, with GRIDLIFE Virginia Festival|
 2027-09-09|2027-09-12|SVRA|Watkins Glen|Sprint|||
 2027-09-10|2027-09-12|GT World Challenge|Barber|Pro|3 hrs||
 2027-09-10|2027-09-12|Gridlife|VIR|Sprint||GRIDLIFE Virginia Festival, first visit to VIR|
@@ -437,6 +463,7 @@ const DATA=`
 2027-09-30|2027-10-03|USF Pro|Road America|Pro||Finale|
 2027-10-01|2027-10-03|GR Cup|Indy|Pro||Season finale|
 2027-10-01|2027-10-03|GT World Challenge|Indy|Pro|3 hrs|SRO season finale|
+2027-10-01|2027-10-03|NASA|Pacific Raceway|Sprint|||Northwest
 2027-10-01|2027-10-02|SCCA Regional|Thompson|Sprint||Championship Weekend Regional and Vintage|New England
 2027-10-02|2027-10-03|Hooked On Driving|Hedge Hollow|HST|||
 2027-10-02|2027-10-03|Lemons|Buttonwillow|Enduro|||
@@ -453,6 +480,7 @@ const DATA=`
 2027-10-09|2027-10-10|SCCA Regional|Blackhawk Farms|Sprint||That Loooong Race|Chicago
 2027-10-09|2027-10-10|SCCA Regional|La Junta|Sprint||In Search of the Great Pumpkin Regional|Colorado
 2027-10-09|2027-10-10|SCCA Regional|Mid-Ohio|Sprint||Autumn Classic Double Regional|Ohio Valley
+2027-10-14|2027-10-14|MAX|Sebring|HST||Open test day before WRL|
 2027-10-14|2027-10-17|NA Formula|Barber|Pro|||
 2027-10-14|2027-10-16|SVRA|Barber|Sprint|||
 2027-10-15|2027-10-15|David Murry|Road Atlanta|HST||Limited attendance, $1,799|
@@ -477,9 +505,11 @@ const DATA=`
 2027-10-29|2027-10-31|SVRA|Thunderhill|Sprint|||
 2027-10-29|2027-10-31|Trans Am West|Thunderhill|Pro||Doubleheader|
 2027-10-30|2027-11-01|COMMA|Hallett|Sprint||Rd 7 The Legends of Hallett Hollow|
+2027-10-30|2027-10-31|NASA|Ridge|Sprint||Haunted Horsepower|Northwest
 2027-11-03|2027-11-07|HSR|Daytona|Sprint||Classic 24 Hour and Daytona Historics|
 2027-11-05|2027-11-07|NA Formula|Buttonwillow|Pro|||
 2027-11-05|2027-11-07|NASA|NJMP|Sprint||Lightning, preliminary date|Northeast
+2027-11-05|2027-11-07|NASA|CMP|Sprint||Haunted Horsepower|Southeast
 2027-11-05|2027-11-07|SCCA Majors|ECR|Sprint||Fall Sprints, counts toward the 2028 season|Southern
 2027-11-05|2027-11-07|SVRA|Buttonwillow|Sprint|||
 2027-11-05|2027-11-07|Trans Am West|Buttonwillow|Pro||Doubleheader|
@@ -487,6 +517,7 @@ const DATA=`
 2027-11-06|2027-11-07|Lemons|MSR Houston|Enduro|||
 2027-11-06|2027-11-07|NASA|Attesa|Sprint||Crossover|Arizona/SoCal
 2027-11-06|2027-11-07|NASA|Sonoma|Sprint||Double points, racing Saturday only|NorCal
+2027-11-13|2027-11-14|Hooked On Driving|CMP|HST||Fall Festival|
 2027-11-13|2027-11-14|Lemons|Sonoma|Enduro||Arse-Freeze-Apalooza|
 2027-11-13|2027-11-14|Lucky Dog|Thunderhill|Enduro||1000 Miles of Thunderhill|
 2027-11-13|2027-11-14|MassTuning|Thompson|HST|||
@@ -495,11 +526,13 @@ const DATA=`
 2027-11-18|2027-11-20|F1|Las Vegas Strip|Pro|||
 2027-11-19|2027-11-21|NASA|ECR|Sprint|||Texas
 2027-11-20|2027-11-21|Hooked On Driving|Hallett|HST||Sooner State Send-Off|
+2027-11-27|2027-11-28|Hooked On Driving|VIR|HST||Friendsgiving Finale|
 2027-11-27|2027-11-28|SCCA Regional|Sebring|Sprint||Regional|Central Florida
 2027-12-02|2027-12-03|WRL|COTA|Enduro||National Championship|
 2027-12-03|2027-12-05|HSR|Sebring|Sprint||Pistons and Props|
 2027-12-04|2027-12-05|Champcar|VIR|Enduro|8+7 hrs|National Championship|
 2027-12-04|2027-12-04|NASA|Radford|Sprint|||Arizona
+2027-12-04|2027-12-05|NASA|Road Atlanta|Sprint||Santa's Toy Run, crossover|Southeast/Florida
 2027-12-10|2027-12-12|VDCA|Roebling Road|Sprint||Season finale|
 2027-12-11|2027-12-12|Lemons|Road Atlanta|Enduro||Kim Harmon Scrotium 500|
 2027-12-11|2027-12-12|Lucky Dog|Barber|Enduro||Dawgs on the Hunt|
