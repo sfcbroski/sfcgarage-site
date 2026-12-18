@@ -158,7 +158,7 @@ footer p{margin:6px 0;max-width:60ch}
 @media(prefers-reduced-motion:reduce){.tag b{transition:none}}
 /* highlight mode */
 .pmhint{font-size:13px;color:var(--mute)}
-.hlmode #series .chip[data-s][aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
+.hlmode #onlyStar[aria-pressed=true],.hlmode #series .chip[data-s][aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
 .ev.hl{box-shadow:0 0 0 2px var(--y),0 2px 0 2px rgba(0,0,0,.08)}
 .ev.live.hl{box-shadow:inset 0 0 0 2px var(--red),0 0 0 2px var(--y)}
 .ev.dim{opacity:.55;filter:grayscale(1);transition:opacity .15s}
@@ -212,7 +212,7 @@ footer p{margin:6px 0;max-width:60ch}
    </nav>
    <button class="chip more" id="moreBtn" aria-expanded="false">Filters</button>
   </div>
-  <div class="row adv" id="adv0"><span class="lbl">Filter by</span><div class="seg" id="fby" role="group" aria-label="Filter by"><button type="button" data-mode="series" aria-pressed="true">Series</button><button type="button" data-mode="tracks" aria-pressed="false">Track</button></div><span class="lbl" style="margin-left:8px">Series picks</span><div class="seg" id="pmode" role="group" aria-label="What series picks do"><button type="button" data-pm="filter" aria-pressed="true">Filter</button><button type="button" data-pm="hl" aria-pressed="false">Highlight</button></div><button class="chip" id="clearPick" hidden>Clear picks ✕</button><span class="pmhint" id="pmhint"></span></div>
+  <div class="row adv" id="adv0"><span class="lbl">Filter by</span><div class="seg" id="fby" role="group" aria-label="Filter by"><button type="button" data-mode="series" aria-pressed="true">Series</button><button type="button" data-mode="tracks" aria-pressed="false">Track</button></div><span class="lbl" style="margin-left:8px">Series and ★ picks</span><div class="seg" id="pmode" role="group" aria-label="What series picks do"><button type="button" data-pm="filter" aria-pressed="true">Filter</button><button type="button" data-pm="hl" aria-pressed="false">Highlight</button></div><button class="chip" id="clearPick" hidden>Clear picks ✕</button><span class="pmhint" id="pmhint"></span></div>
   <div class="row adv" id="adv1"><div class="tgroups" id="series" aria-label="Series by event type"></div><div class="tgroups" id="tracks" aria-label="Tracks by region" hidden></div></div>
   <div class="row adv" id="adv2">
    <span class="lbl">Home</span>
@@ -284,13 +284,15 @@ function seriesHit(e){const o=orgOf(e.series);if(!o)return F.series.has(e.series
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
  return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
 /* highlight mode: series picks mark events instead of hiding the rest; type, track, search, stars and distance still filter */
-const HLON=()=>F.hl&&F.series.size>0,isHL=e=>HLON()&&seriesHit(e);
-const picked=L=>HLON()?L.filter(seriesHit):L;
+/* in highlight mode, picked series and (with ★ My events on) saved events both count as highlighted */
+const hit=e=>(F.series.size>0&&seriesHit(e))||(F.star&&stars.has(e.id));
+const HLON=()=>F.hl&&(F.series.size>0||F.star),isHL=e=>HLON()&&hit(e);
+const picked=L=>HLON()?L.filter(hit):L;
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
  if(F.hl){if(F.types.size&&!F.types.has(e.type))return false}
  else if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
- if(F.star&&!stars.has(e.id))return false;
+ if(F.star&&!F.hl&&!stars.has(e.id))return false;
  if(F.home&&F.rad&&dist(e)>F.rad)return false;
  if(q&&!(e.series+" "+(FULL[e.series]||"")+" "+e.fam+" "+e.track+" "+e.st+" "+e.type+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
  return true})}
@@ -339,7 +341,7 @@ $("#tracks").onclick=e=>{const b=e.target.closest("button");if(!b)return;
 $("#fby").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.mode;
  document.querySelectorAll("#fby button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#series").hidden=m!=="series";$("#tracks").hidden=m!=="tracks"};
 const setPM=hl=>{F.hl=hl;document.querySelectorAll("#pmode button").forEach(x=>x.setAttribute("aria-pressed",(x.dataset.pm==="hl")===hl));
- document.documentElement.classList.toggle("hlmode",hl);$("#pmhint").textContent=hl?"Picked series stand out; everything else stays in view, faded":"";try{localStorage.setItem("sfc-pickmode",hl?"hl":"filter")}catch(x){}};
+ document.documentElement.classList.toggle("hlmode",hl);$("#pmhint").textContent=hl?"Picked series and ★ My events stand out; everything else stays in view, faded":"";try{localStorage.setItem("sfc-pickmode",hl?"hl":"filter")}catch(x){}};
 $("#pmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;setPM(b.dataset.pm==="hl");render()};
 $("#clearPick").onclick=()=>{F.types.clear();F.series.clear();F.tracks.clear();syncChips();render()};
 $("#q").oninput=e=>{F.q=e.target.value;render()};
@@ -368,7 +370,7 @@ const gcal=e=>{const d=x=>{const D=dt(x);return D.getUTCFullYear()+String(D.getU
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(label(e)+" at "+e.track)+"&dates="+d(e.s)+"/"+d(e.e+1)+"&location="+encodeURIComponent(e.track+", "+e.st)+"&details="+encodeURIComponent((FULL[e.series]||e.series)+"\n"+e.type+(e.fmt?" · "+e.fmt:"")+(e.note?"\n"+e.note:"")+"\nFound on the SFC Garage track calendar. Confirm dates with the organizer.")};
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
-function card(e){const d=dist(e),live=e.s<=TODAY;const hc=HLON()?(seriesHit(e)?" hl":" dim"):"";return `<article class="ev${live?" live":""}${hc}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
+function card(e){const d=dist(e),live=e.s<=TODAY;const hc=HLON()?(hit(e)?" hl":" dim"):"";return `<article class="ev${live?" live":""}${hc}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
  <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}${GUIDE[e.track]?` <a class="tg-link" href="${GUIDE[e.track]}">Track guide</a>`:""}</div>
  <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
@@ -377,26 +379,26 @@ function card(e){const d=dist(e),live=e.s<=TODAY;const hc=HLON()?(seriesHit(e)?"
 
 function cards(a){if(!HLON())return a.map(card).join("");let out="",run=[];
  const flush=()=>{out+=run.length>=3?`<details class="fold"><summary>${run.length} other events</summary>${run.map(card).join("")}</details>`:run.map(card).join("");run=[]};
- a.forEach(e=>{if(seriesHit(e)){flush();out+=card(e)}else run.push(e)});flush();return out}
-const hlCount=L=>{const n=L.filter(seriesHit).length;return ` · <b>${n}</b> highlighted${n?' <button class="chip" data-nexthl>Next highlighted ↓</button>':""}`};
+ a.forEach(e=>{if(hit(e)){flush();out+=card(e)}else run.push(e)});flush();return out}
+const hlCount=L=>{const n=L.filter(hit).length;return ` · <b>${n}</b> highlighted${n?' <button class="chip" data-nexthl>Next highlighted ↓</button>':""}`};
 function listView(L){if(!L.length)return empty();const g=new Map(),M0=monday(TODAY),M1=M0+7;
  L.forEach(e=>{const s=Math.max(e.s,M0),w=monday(s),D=dt(s);const k=w===M0?"w0":w===M1?"w1":"m"+D.getUTCFullYear()+"-"+String(D.getUTCMonth()).padStart(2,"0");if(!g.has(k))g.set(k,{s,a:[]});g.get(k).a.push(e)});
  let lastY=yearOf(TODAY);
  return `<div class="count">${L.length} upcoming events${HLON()?hlCount(L):""}${F.tracks.size?` at ${esc(F.tracks.size>3?F.tracks.size+" tracks":[...F.tracks].join(", "))} <button class="chip" data-cleartrack>Clear tracks ✕</button>`:""}</div>`+
  [...g].map(([k,{s,a}])=>{const D=dt(s),y=k[0]==="m"?D.getUTCFullYear():yearOf(s+6);const yh=y!==lastY&&k[0]==="m"?`<div class="yr cond">${y}</div>`:"";if(k[0]==="m")lastY=y;
   const lbl=k==="w0"?"This week":k==="w1"?"Next week":MONL[D.getUTCMonth()];
-  return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}${HLON()?` · ${a.filter(seriesHit).length} highlighted`:""}</small></h2>${cards(a)}`}).join("")}
+  return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}${HLON()?` · ${a.filter(hit).length} highlighted`:""}</small></h2>${cards(a)}`}).join("")}
 function empty(){return `<div class="empty"><h2 class="cond">No upcoming events match</h2><p>Loosen a filter or <button class="btn ghost" data-reset>reset everything</button></p></div>`}
 
 function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),lead=dt(first).getUTCDay();
  let cells=DOW.map(d=>`<div class="dow">${d}</div>`).join("");const tot=Math.ceil((lead+dim)/7)*7;
- for(let i=0;i<tot;i++){const d=first-lead+i,inM=i>=lead&&i<lead+dim,on=L.filter(e=>e.s<=d&&e.e>=d);if(HLON())on.sort((a,b)=>seriesHit(b)-seriesHit(a));const hd=on.some(isHL);const D=dt(d);
-  cells+=`<button class="day${inM?"":" out"}${d===TODAY?" today":""}${d===selDay?" sel":""}${d<TODAY?" gone":""}${hd?" hlday":""}" data-day="${d}" aria-label="${MON[D.getUTCMonth()]} ${D.getUTCDate()}, ${on.length} events"><span class="n">${D.getUTCDate()}</span>${on.slice(0,4).map(e=>`<span class="bar${HLON()&&!seriesHit(e)?" dim":""}" style="--c:var(${e.cv})">${esc(e.track)} · ${esc(e.series)}</span>`).join("")}${on.length>4?`<span class="plus">+${on.length-4} more</span>`:""}</button>`}
+ for(let i=0;i<tot;i++){const d=first-lead+i,inM=i>=lead&&i<lead+dim,on=L.filter(e=>e.s<=d&&e.e>=d);if(HLON())on.sort((a,b)=>hit(b)-hit(a));const hd=on.some(isHL);const D=dt(d);
+  cells+=`<button class="day${inM?"":" out"}${d===TODAY?" today":""}${d===selDay?" sel":""}${d<TODAY?" gone":""}${hd?" hlday":""}" data-day="${d}" aria-label="${MON[D.getUTCMonth()]} ${D.getUTCDate()}, ${on.length} events"><span class="n">${D.getUTCDate()}</span>${on.slice(0,4).map(e=>`<span class="bar${HLON()&&!hit(e)?" dim":""}" style="--c:var(${e.cv})">${esc(e.track)} · ${esc(e.series)}</span>`).join("")}${on.length>4?`<span class="plus">+${on.length-4} more</span>`:""}</button>`}
  const pick=selDay!=null?L.filter(e=>e.s<=selDay&&e.e>=selDay):L.filter(e=>e.e>=first&&e.s<first+dim);
  const canPrev=first>firstMonth,canNext=Date.UTC(calY,calM+1,1)/MS<=lastEvent;
  const pm=(calM+11)%12,nm=(calM+1)%12;
  return `<div class="calhead"><button class="btn ghost" data-m="-1" ${canPrev?"":"disabled"} aria-label="Previous month">‹<span> ${MON[pm]}</span></button><h2 class="cond">${MONL[calM]} ${calY}</h2><button class="btn ghost" data-m="1" ${canNext?"":"disabled"} aria-label="Next month"><span>${MON[nm]} </span>›</button></div>
- <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(seriesHit).length} highlighted`:""}</small></h2>${pick.length?cards(pick):'<p class="count">Nothing on the books.</p>'}`}
+ <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(hit).length} highlighted`:""}</small></h2>${pick.length?cards(pick):'<p class="count">Nothing on the books.</p>'}`}
 
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.h=(o.h||0)+(isHL(e)?1:0);o.types[e.cv]=(o.types[e.cv]||0)+1});
  const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=homeT();
@@ -408,7 +410,7 @@ function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(
  <div class="tlist">${arr.map(o=>`<button data-track="${esc(o.name)}"${hlm&&!o.h?' class="dim"':""}><span><b>${esc(o.name)}</b> <small>${o.t[2]}${h?" · "+Math.round(miles(h[0],h[1],o.t[0],o.t[1])).toLocaleString()+" mi":""}</small></span><span>${hlm?`${o.h||0}/${o.n}`:o.n}</span></button>`).join("")||'<p class="empty">No tracks match.</p>'}</div></div>`}
 
 function strip(L){const s=$("#ssvg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const base=monday(TODAY),wk=[];
- for(let i=0;i<52;i++)wk.push({k:base+i*7,c:{}});const hlm=HLON();L.forEach(e=>{const i=Math.floor((monday(Math.max(e.s,base))-base)/7),k=hlm&&!seriesHit(e)?"--dimbar":e.cv;if(wk[i]){wk[i].c[k]=(wk[i].c[k]||0)+1;if(hlm&&k!=="--dimbar")wk[i].h=(wk[i].h||0)+1}});
+ for(let i=0;i<52;i++)wk.push({k:base+i*7,c:{}});const hlm=HLON();L.forEach(e=>{const i=Math.floor((monday(Math.max(e.s,base))-base)/7),k=hlm&&!hit(e)?"--dimbar":e.cv;if(wk[i]){wk[i].c[k]=(wk[i].c[k]||0)+1;if(hlm&&k!=="--dimbar")wk[i].h=(wk[i].h||0)+1}});
  const max=Math.max(4,...wk.map(w=>Object.values(w.c).reduce((a,b)=>a+b,0))),bw=W/wk.length,bot=18,ch=H-14-bot;
  let g="";wk.forEach((w,i)=>{let y=H-bot;const x=i*bw+1;[...TYPES,["","--dimbar"]].forEach(([,c])=>{const n=w.c[c]||0;if(!n)return;const hh=n/max*ch;y-=hh;g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${hh.toFixed(1)}" fill="${c==="--dimbar"?"#4a4a48":`var(${c})`}"/>`});
   const tot=Object.values(w.c).reduce((a,b)=>a+b,0);g+=`<rect data-wk="${w.k}" x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" style="cursor:pointer"><title>Week of ${MON[dt(w.k).getUTCMonth()]} ${dt(w.k).getUTCDate()}: ${tot} events${hlm?`, ${w.h||0} highlighted`:""}</title></rect>`});
@@ -418,7 +420,7 @@ function strip(L){const s=$("#ssvg"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  s.innerHTML=g}
 
 function header(L){const tr=new Set(L.map(e=>e.track)).size,se=new Set(L.map(e=>e.series)).size;
- $("#stats").innerHTML=`<span><b>${L.length}</b>events</span>${HLON()?`<span><b>${L.filter(seriesHit).length}</b>highlighted</span>`:""}<span><b>${tr}</b>tracks</span><span><b>${se}</b>series</span>`;
+ $("#stats").innerHTML=`<span><b>${L.length}</b>events</span>${HLON()?`<span><b>${L.filter(hit).length}</b>highlighted</span>`:""}<span><b>${tr}</b>tracks</span><span><b>${se}</b>series</span>`;
  $("#legend").innerHTML=TYPES.map(([t,c])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("")+(HLON()?'<span><i style="background:#4a4a48"></i>Not highlighted</span>':"");
  const P=picked(L),live=P.filter(e=>e.s<=TODAY),nx=P.find(e=>e.s>TODAY);
  $("#next").innerHTML=(live.length?`<span class="pill">On track now</span><span>${live.slice(0,2).map(e=>esc(label(e))+" at "+esc(e.track)).join(" · ")}${live.length>2?` +${live.length-2} more`:""}</span>`:"")+
