@@ -86,23 +86,9 @@ main{padding:18px max(4vw,16px) 40px}
 .fhead:focus-visible{outline:3px solid var(--red)}
 .chip.sm{height:32px;font-size:14px;padding:0 10px}.chip small{margin-left:6px;font-size:12px;opacity:.65}
 .chip.none{opacity:.55;border-style:dashed}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
-.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 16px;height:36px;display:flex;align-items:center;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-.tgroups{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;width:100%}
-.tgroups[hidden]{display:none}
-@media(min-width:900px){#series{grid-template-columns:repeat(4,1fr);grid-template-areas:"sp sp pr pr" "sp sp en hs" "sp sp . ."}#series .tg[data-g=Sprint]{grid-area:sp}#series .tg[data-g=Pro]{grid-area:pr}#series .tg[data-g=Enduro]{grid-area:en}#series .tg[data-g=HST]{grid-area:hs}}
-.tg{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:8px 10px 10px;background:var(--card);display:flex;flex-direction:column;gap:6px}
-.thead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:800 20px "Barlow Condensed",sans-serif;padding:4px 8px;border-radius:6px;min-height:36px}
-.thead small{font:500 13px Barlow,sans-serif;color:var(--mute)}
-.thead:hover{background:var(--bg)}
-.thead[aria-pressed=true]{background:var(--c);color:#fff}.thead[aria-pressed=true] small{color:#fff}
-.thead:focus-visible{outline:3px solid var(--red)}
 .chips2{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .chips2 .hint{width:100%;font-size:12px;color:var(--mute);font-style:italic}
 .chips2 .sub{width:100%;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
-.tg .chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .pill.dark{background:var(--yi);color:var(--y)}
 .upd{font-weight:600;font-size:15px;margin-top:4px}
 .day.gone{opacity:.45}
@@ -140,9 +126,10 @@ main{padding:18px max(4vw,16px) 40px}
 .map{position:relative;aspect-ratio:975/610;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .land{fill:light-dark(#e9e7e0,#24272b)}.borders{fill:none;stroke:light-dark(#fff,#3a3e44);stroke-width:1.2}
-.pin{cursor:pointer}.pin circle{stroke:var(--card);stroke-width:2}
-.pin text{font:700 12px "Barlow Condensed";fill:#fff;pointer-events:none}
-.pin.on circle{stroke:var(--ink);stroke-width:3}
+.pin{cursor:pointer}.pin path{stroke:var(--card);stroke-width:1}.pin .rim{fill:none;stroke:var(--card);stroke-width:2}
+.pin text{font:700 12px "Barlow Condensed";fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.5px}
+.pin.on .rim{stroke:var(--ink);stroke-width:3}
+.pin.hlp .rim{stroke:var(--y);stroke-width:3.5}
 .home circle{fill:none;stroke:var(--ink);stroke-dasharray:6 5;stroke-width:1.5}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);display:none}
 .tlist{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -175,8 +162,8 @@ footer p{margin:6px 0;max-width:60ch}
 .count .chip.y{background:var(--y);color:#141414;border-color:var(--y);font-weight:600}
 .bar.dim{background:light-dark(#dedcd5,#34373c);color:var(--mute)}
 .day.hlday .n::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);border:1px solid #141414;margin-left:4px;vertical-align:1px}
-.pin.dim circle{fill:light-dark(#b9b7b0,#55595f);fill-opacity:.7}
-.pin.dim text{display:none}
+.pin.dim path,.pin.dim circle:not(.rim){fill:light-dark(#c4c2bb,#55595f)}
+.pin.dim{opacity:.75}
 .tlist button.dim{opacity:.5}
 .home.hlr circle{stroke:#c99a00;stroke-width:2}
 /* top bar buttons, tags */
@@ -193,66 +180,73 @@ footer p{margin:6px 0;max-width:60ch}
 .tag2:hover{border-color:var(--ink)}
 .tags .lbl{margin-right:2px}
 .tagclr{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);text-decoration:underline;padding:4px}
-/* layout: list beside the highlight panel */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
-/* panels */
-.hpanel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--y);border-radius:10px;padding:12px 14px 16px;overscroll-behavior:contain}
-.phead{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.phead h2{font-size:26px}
-.phead .x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:18px}
-.hpanel .phead .x{display:none}
-.psec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.psec h3{font-size:19px;margin-bottom:6px}
-.hint2{font-size:14px;color:var(--mute);margin:4px 0 0}
-.tgl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
-.tgl input{width:22px;height:22px;accent-color:#141414;margin:0}
-.locbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.tagclr[hidden]{display:none}
+/* layout: highlight panel on the left of the list */
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+/* panes: Filters and Highlight share one look; filter picks go black, highlight picks go yellow */
+.pane{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--y);border-radius:10px;padding:12px 14px 14px;display:flex;flex-direction:column;--on:var(--y);--onink:#141414}
+#fpanel{border-top-color:var(--ink);--on:var(--ink);--onink:var(--bg)}
+#hpanel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain}
+.phead{display:flex;align-items:center;gap:10px}
+.phead h2{font-size:26px;margin-right:auto}
+.phead .x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:18px;color:var(--ink)}
+#hpanel .phead .x{display:none}
+.psec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.psec h3{font-size:19px;margin:8px 0 2px}
+.hint2{font-size:14px;color:var(--mute);margin:2px 0 0}
+.tgl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
+.tgl input[type=checkbox]{width:22px;height:22px;accent-color:#141414;margin:0}
+.mi{width:84px;height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 8px;font:600 16px Barlow,sans-serif}
+.locbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .locform{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .locform[hidden]{display:none}
-.locbox input{flex:1 1 150px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;font-size:16px}
+.locbox input{flex:1 1 150px;height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 10px;font-size:16px}
 .locbox .btn{height:40px}
 .locnow{width:100%;font-size:14px;color:var(--mute)}
 .locnow b{color:var(--ink)}
 .locopts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .locopts:empty{display:none}
-.find{width:100%;height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;font-size:16px;margin-bottom:8px}
-.hg{border:1px solid var(--line);border-radius:8px;margin-top:6px}
-.hg>summary{cursor:pointer;padding:8px 10px;font:800 17px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.find{width:100%;height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 10px;font-size:16px}
+.hg{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;margin-top:6px}
+.hg.trk{--c:light-dark(#9b9a94,#77767a)}
+.hg>summary{cursor:pointer;padding:7px 10px;display:flex;align-items:center;gap:8px;list-style:none}
 .hg>summary::-webkit-details-marker{display:none}
-.hg>summary::after{content:"+";font-family:Barlow;font-weight:600;color:var(--mute)}.hg[open]>summary::after{content:"−"}
-.hg>summary small{font:600 13px Barlow,sans-serif;color:#141414;background:var(--y);border-radius:99px;padding:1px 8px;margin-left:auto}
-.hg>summary small:empty{display:none}
-.hg .chips2{padding:0 8px 10px}
-.hg .chip[aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
-.hg[hidden],.chip[hidden]{display:none}
-.hpanel .chip.sm{height:34px}
-.pop{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;padding:min(4vh,32px) 16px}
-.pop[hidden]{display:none}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19}
+.hg>summary span{flex:1;min-width:0;line-height:1.2}
+.hg>summary b{font:800 19px "Barlow Condensed",sans-serif;margin-right:4px}
+.hg .gsub{font-size:13px;color:var(--mute)}
+.hg>summary em{font:600 13px Barlow,sans-serif;font-style:normal;color:var(--onink);background:var(--on);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.hg>summary em:empty{display:none}
+.hg>summary::after{content:"+";font-weight:700;color:var(--mute);width:12px;text-align:center}.hg[open]>summary::after{content:"−"}
+.hg .chips2{padding:2px 10px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.hg .sub{flex-basis:100%;font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.hg .hint{flex-basis:100%;font-size:12px;color:var(--mute)}
+.pane .chip{height:34px}
+.pane .chip.all{font-weight:700}
+.pane .chip[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.pane .chip[aria-pressed=true] small{color:inherit;opacity:.8}
+.hg[hidden],.pane .chip[hidden],.hg .sub[hidden],.hg .hint[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:19}
 .scrim[hidden]{display:none}
-.popin{background:var(--bg);color:var(--ink);border-radius:12px;width:min(1180px,100%);max-height:calc(100vh - 2*min(4vh,32px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.popin>.phead{padding:12px 16px;border-bottom:1px solid var(--line)}
-.pbody{overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
-.pfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
-.pfoot .btn{height:44px}
-.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
-.pgrid .psec:first-child,.pgrid .psec:nth-child(2){border-top:0}
+#fpanel{position:fixed;z-index:20;top:var(--ftop,80px);right:var(--fright,16px);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - var(--ftop,80px) - 16px);box-shadow:0 20px 60px rgba(0,0,0,.3);padding-bottom:0}
+#fpanel:not(.open){display:none}
+.pbody2{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -14px;padding:0 14px 12px}
+#hpanel .pbody2{overflow:visible;margin:0;padding:0}
+.pfoot{display:flex;padding:10px 0 12px;border-top:1px solid var(--line)}
+.pfoot .btn{flex:1;height:44px}
 @media(max-width:1099px){
  .layout{display:block}
- .hpanel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;max-height:85vh;border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .2s;visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
- .hpanel.open{transform:none;visibility:visible}
- .hpanel .phead .x{display:block}
- .hpanel .phead{position:sticky;top:-12px;background:var(--card);margin:-12px -14px 0;padding:10px 14px;z-index:1}
+ #hpanel,#fpanel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;z-index:20;max-height:85vh;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+ #hpanel{transform:translateY(105%);transition:transform .2s;visibility:hidden}
+ #hpanel.open{transform:none;visibility:visible}
+ #hpanel .phead .x{display:block}
 }
 @media(min-width:1100px){#hBtn{display:none}}
-@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
  .rail .row:first-child{gap:6px}
  .search{flex:1 1 0;order:0}
  .tbtn{order:1;padding:0 10px}
  .tabs{order:2;flex:1 1 100%}.tabs a{flex:1;justify-content:center;padding:0 8px}
  .count .chip{height:30px;font-size:13px;margin:4px 4px 0 0}
- .pop{padding:0}.popin{border-radius:0;height:100%;max-height:none}
 }
 .tg-link{font-size:13px;font-weight:600;background:var(--y);color:var(--k);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 </style>
@@ -306,31 +300,20 @@ footer p{margin:6px 0;max-width:60ch}
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
-<div class="pop" id="fpanel" role="dialog" aria-modal="true" aria-labelledby="fttl" hidden>
- <div class="popin">
-  <div class="phead"><h2 id="fttl">Filters</h2><span class="hint2">Show only the events that match</span><button class="x" data-close aria-label="Close filters">✕</button></div>
-  <div class="pbody">
-   <div class="pgrid">
-    <section class="psec"><h3>Distance</h3><div class="locbox" data-loc="f"></div>
-     <label class="tgl">Show events <select id="rad" aria-label="Distance"><option value="0">at any distance</option><option value="100">within 100 mi</option><option value="250">within 250 mi</option><option value="400">within 400 mi</option><option value="600">within 600 mi</option><option value="900">within 900 mi</option></select></label></section>
-    <section class="psec"><h3>My events</h3><label class="tgl"><input type="checkbox" id="onlyStar"> Only events I've starred ★ <span class="hint2" id="starN"></span></label></section>
-   </div>
-   <section class="psec"><h3>Series and event type</h3><p class="hint2">Tap a type name for all its events, or pick single series.</p><div class="tgroups" id="series" aria-label="Series by event type"></div></section>
-   <section class="psec"><h3>Tracks</h3><div class="tgroups" id="tracks" aria-label="Tracks by region"></div></section>
-  </div>
-  <div class="pfoot"><button class="btn ghost" id="reset">Clear filters</button><button class="btn" data-close id="fdone">Show events</button></div>
- </div>
+<div class="pane" id="fpanel" data-k="f" role="dialog" aria-modal="true" aria-labelledby="fttl">
+ <div class="phead"><h2 id="fttl">Filters</h2><button class="tagclr" data-clear>Clear</button><button class="x" data-close aria-label="Close filters">✕</button></div>
+ <p class="hint2">Show only the events that match.</p>
+ <div class="pbody2"></div>
+ <div class="pfoot"><button class="btn" data-close id="fdone">Show events</button></div>
 </div>
 
-<main><div class="wrap layout"><div id="view"></div>
-<aside class="hpanel" id="hpanel" aria-labelledby="httl">
- <div class="phead"><h2 id="httl">Highlight</h2><button class="tagclr" id="hclear">Clear</button><button class="x" data-close aria-label="Close highlight">✕</button></div>
+<main><div class="wrap layout">
+<aside class="pane" id="hpanel" data-k="h" aria-labelledby="httl">
+ <div class="phead"><h2 id="httl">Highlight</h2><button class="tagclr" data-clear>Clear</button><button class="x" data-close aria-label="Close highlight">✕</button></div>
  <p class="hint2">Make your picks stand out. Everything else stays in view, faded.</p>
- <div class="tags" id="htags" style="margin-top:8px"></div>
- <section class="psec"><label class="tgl"><input type="checkbox" id="hStar"> ★ My starred events <span class="hint2" id="hStarN"></span></label></section>
- <section class="psec"><h3>Near me</h3><label class="tgl"><input type="checkbox" id="hNear"> Within <select id="hRad" aria-label="Highlight distance"><option>100</option><option selected>250</option><option>400</option><option>600</option><option>900</option></select> miles</label><div class="locbox" data-loc="h"></div></section>
- <section class="psec"><h3>Series and tracks</h3><input class="find" id="hfind" type="search" placeholder="Find a series or track" aria-label="Find a series or track to highlight"><div id="hseries"></div><div id="htracks"></div></section>
-</aside></div>
+ <div class="tags" data-tags style="margin-top:8px"></div>
+ <div class="pbody2"></div>
+</aside><div id="view"></div></div>
 <details class="wrap waiting"><summary>Schedules we're still waiting on</summary><ul id="waiting"></ul><p id="ftnote"></p><p>This calendar is a living list: as organizers publish dates they get added, and finished events drop off on their own.</p><p>Zip code and city locations are approximate, from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p></details></main>
 
 <footer class="site-foot"><div class="wrap">
@@ -377,8 +360,8 @@ const PROJ=(()=>{const r=Math.PI/180,p0=29.5*r,p1=45.5*r,n=(Math.sin(p0)+Math.si
 let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem("sfc-stars-v2")||"[]"))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem("sfc-stars-v2",JSON.stringify([...stars]))}catch(e){}};
 const GUIDE={"Hallett": "tracks/hallett-ccw.html"};
-const F={q:"",types:new Set(),series:new Set(),tracks:new Set(),rad:0,star:false};
-const H={series:new Set(),tracks:new Set(),star:false,near:false,rad:250};
+const F={q:"",types:new Set(),series:new Set(),tracks:new Set(),near:false,rad:250,star:false};
+const H={types:new Set(),series:new Set(),tracks:new Set(),star:false,near:false,rad:250};
 let LOC=null;
 const monday=d=>d-((dt(d).getUTCDay()+6)%7);
 const firstMonth=Date.UTC(dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth(),1)/MS;
@@ -392,14 +375,14 @@ function seriesHit(e,S=F.series){const o=orgOf(e.series);if(!o)return S.has(e.se
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
  return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
 /* highlight: an event stands out when it matches any highlight pick */
-const hit=e=>(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
-const HLON=()=>H.series.size>0||H.tracks.size>0||H.star||(H.near&&!!LOC),isHL=e=>HLON()&&hit(e);
+const hit=e=>H.types.has(e.type)||(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
+const HLON=()=>H.types.size>0||H.series.size>0||H.tracks.size>0||H.star||(H.near&&!!LOC),isHL=e=>HLON()&&hit(e);
 const picked=L=>HLON()?L.filter(hit):L;
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
  if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
  if(F.star&&!stars.has(e.id))return false;
- if(LOC&&F.rad&&dist(e)>F.rad)return false;
+ if(F.near&&LOC&&dist(e)>F.rad)return false;
  if(q&&!(e.series+" "+(FULL[e.series]||"")+" "+e.fam+" "+e.track+" "+e.st+" "+e.type+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
  return true})}
 
@@ -414,7 +397,7 @@ const STYPE={};{const tally={};ALL.forEach(e=>{tally[e.series]=tally[e.series]||
  FAM.forEach(([f,l])=>l.forEach(sr=>{const t=tally[sr];STYPE[sr]=t?Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0]:FAMTYPE[f]}))}
 const tcnt={};EV.forEach(e=>tcnt[e.type]=(tcnt[e.type]||0)+1);
 const LABEL={"SCCA Hoosier":"Super Tour","SCCA Majors":"Majors Tour","SCCA Runoffs":"Runoffs","SCCA Regional":"All regionals"},FAMLABEL={"Sprint & club":"Other club racing"};
-const schip=(sr,lab,tip,a="s")=>`<button class="chip sm${cnt[sr]?"":" none"}" data-${a}="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
+const schip=(sr,lab,tip,a)=>`<button class="chip sm${cnt[sr]?"":" none"}" data-${a}="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
 const areasOf=o=>[...new Set(EV.filter(e=>orgOf(e.series)===o).flatMap(RGS))].filter(r=>r!=="National").sort();
 const orgBlock=(o,list,a)=>{const tiers=list.filter(sr=>orgOf(sr)===o),ar=areasOf(o);
  if(o==="SCCA")return `<span class="sub">SCCA · national tours</span>`+tiers.map(sr=>schip(sr,0,0,a)).join("")+`<span class="sub">SCCA · tour conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`,a)).join("");
@@ -424,61 +407,63 @@ const typeBody=(t,a)=>{const inT=FAM.map(([f,l])=>[f,l.filter(sr=>STYPE[sr]===t)
  const flat=inT.flatMap(x=>x[1]),orgsHere=["SCCA","SCCA Regional","NASA"].filter(o=>flat.some(sr=>orgOf(sr)===o));
  const fams=inT.map(([f,l])=>[f,l.filter(sr=>!orgOf(sr))]).filter(x=>x[1].length),labels=orgsHere.length+fams.length>1;
  return orgsHere.map(o=>orgBlock(o,flat,a)).join("")+fams.map(([f,l])=>(labels?`<span class="sub">${esc(FAMLABEL[f]||f)}</span>`:"")+l.map(sr=>schip(sr,0,0,a)).join("")).join("")};
-$("#series").innerHTML=TYPES.map(([t,c])=>`<div class="tg" data-g="${t}" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${typeBody(t,"s")}</div></div>`).join("");
-$("#hseries").innerHTML=TYPES.map(([t])=>`<details class="hg" data-hg="${t}"><summary>${t} series<small data-hsum="${t}"></small></summary><div class="chips2">${typeBody(t,"hs")}</div></details>`).join("");
 const REGIONS=[["West",["CA","OR","WA","AZ","UT","NV","CO","NM","ID","MT"]],["Texas & Oklahoma",["TX","OK","LA","AR"]],["Midwest",["MN","WI","IL","IN","MI","OH","MO","KY","IA","KS","NE"]],["Southeast",["FL","GA","AL","SC","NC","TN","VA","MS"]],["Northeast & Canada",["NY","NJ","PA","CT","NH","MA","WV","MD","DE","VT","ME","RI","ON","QC"]]];
 const trcnt={};EV.forEach(e=>trcnt[e.track]=(trcnt[e.track]||0)+1);
 const REGT=REGIONS.map(([r,sts])=>[r,Object.keys(trcnt).filter(t=>sts.includes(TRACKS[t][2])).sort()]);
 {const placed=new Set(REGT.flatMap(x=>x[1]));const rest=Object.keys(trcnt).filter(t=>!placed.has(t)).sort();if(rest.length)REGT.push(["Other",rest])}
 const tchip=(t,a)=>`<button class="chip sm" data-${a}="${esc(t)}" aria-pressed="false" title="${esc(t)}, ${TRACKS[t][2]}">${esc(t)}<small>${trcnt[t]}</small></button>`;
-$("#tracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<div class="tg" style="--c:#141414"><button class="thead" data-rg="${esc(r)}" aria-pressed="false" title="Pick every track in ${esc(r)}">${esc(r)}<small>${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></button><div class="chips2">${l.map(t=>tchip(t,"tr")).join("")}</div></div>`).join("");
-$("#htracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<details class="hg" data-hr="${esc(r)}"><summary>${esc(r)} tracks<small data-hrsum="${esc(r)}"></small></summary><div class="chips2">${l.map(t=>tchip(t,"htr")).join("")}</div></details>`).join("");
+const PANE={f:F,h:H};
+/* both panes are built from the same parts so they look and work the same */
+const paneBody=k=>{const f=k==="f";
+ return `<section class="psec"><h3>${f?"Distance":"Near me"}</h3><div class="locbox" data-loc="${k}"></div><label class="tgl"><input type="checkbox" data-near> ${f?"Only events within":"Events within"} <input class="mi" type="number" data-rad min="1" max="3000" step="1" inputmode="numeric" aria-label="Miles away"> miles</label></section>
+ <section class="psec"><label class="tgl"><input type="checkbox" data-star> ${f?"Only my starred events ★":"★ My starred events"} <span class="hint2" data-starn></span></label></section>
+ <section class="psec"><input class="find" data-find type="search" placeholder="Find a series or track" aria-label="Find a series or track">
+ <h3>Series</h3>${TYPES.map(([t,c])=>`<details class="hg" style="--c:var(${c})"><summary><span><b>${t}</b><small class="gsub">${tcnt[t]||0} events · ${TYPEDESC[t]}</small></span><em data-sum></em></summary><div class="chips2"><button class="chip sm all" data-${k}t="${t}" aria-pressed="false" title="Every ${t} event">All ${t}<small>${tcnt[t]||0}</small></button>${typeBody(t,k+"s")}</div></details>`).join("")}
+ <h3>Tracks</h3>${REGT.filter(x=>x[1].length).map(([r,l])=>`<details class="hg trk"><summary><span><b>${esc(r)}</b><small class="gsub">${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></span><em data-sum></em></summary><div class="chips2"><button class="chip sm all" data-${k}rg="${esc(r)}" aria-pressed="false" title="Every track in ${esc(r)}">All ${esc(r)}</button>${l.map(t=>tchip(t,k+"tr")).join("")}</div></details>`).join("")}</section>`};
+document.querySelectorAll(".pane").forEach(p=>p.querySelector(".pbody2").innerHTML=paneBody(p.dataset.k));
 $("#legend").innerHTML=TYPES.map(([t,c])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("");
 $("#waiting").innerHTML=WAITING.map(([s,w])=>`<li><b>${esc(s)}</b> ${esc(w)}</li>`).join("");
-const syncChips=()=>{document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",F.series.has(b.dataset.s)));
- document.querySelectorAll("[data-hs]").forEach(b=>b.setAttribute("aria-pressed",H.series.has(b.dataset.hs)));
- document.querySelectorAll("#series [data-t]").forEach(b=>b.setAttribute("aria-pressed",F.types.has(b.dataset.t)));
- document.querySelectorAll("[data-tr]").forEach(b=>b.setAttribute("aria-pressed",F.tracks.has(b.dataset.tr)));
- document.querySelectorAll("[data-htr]").forEach(b=>b.setAttribute("aria-pressed",H.tracks.has(b.dataset.htr)));
- document.querySelectorAll("[data-rg]").forEach(b=>{const l=REGT.find(x=>x[0]===b.dataset.rg)[1];b.setAttribute("aria-pressed",l.length>0&&l.every(t=>F.tracks.has(t)))});
- document.querySelectorAll("[data-hsum]").forEach(x=>{const n=x.closest("details").querySelectorAll('[aria-pressed="true"]').length;x.textContent=n?n+" picked":""});
- document.querySelectorAll("[data-hrsum]").forEach(x=>{const n=x.closest("details").querySelectorAll('[aria-pressed="true"]').length;x.textContent=n?n+" picked":""});
- $("#onlyStar").checked=F.star;$("#hStar").checked=H.star;$("#hNear").checked=H.near;$("#hRad").value=String(H.rad);$("#rad").value=String(F.rad);
- $("#starN").textContent=$("#hStarN").textContent=stars.size?`(${stars.size} starred)`:"(none starred yet)"};
-const saveH=()=>{try{localStorage.setItem("sfc-hl",JSON.stringify({series:[...H.series],tracks:[...H.tracks],star:H.star,near:H.near,rad:H.rad}))}catch(x){}};
+const syncChips=()=>document.querySelectorAll(".pane").forEach(p=>{const k=p.dataset.k,S=PANE[k];
+ p.querySelectorAll(`[data-${k}t]`).forEach(b=>b.setAttribute("aria-pressed",S.types.has(b.dataset[k+"t"])));
+ p.querySelectorAll(`[data-${k}s]`).forEach(b=>b.setAttribute("aria-pressed",S.series.has(b.dataset[k+"s"])));
+ p.querySelectorAll(`[data-${k}tr]`).forEach(b=>b.setAttribute("aria-pressed",S.tracks.has(b.dataset[k+"tr"])));
+ p.querySelectorAll(`[data-${k}rg]`).forEach(b=>{const l=REGT.find(x=>x[0]===b.dataset[k+"rg"])[1];b.setAttribute("aria-pressed",l.length>0&&l.every(t=>S.tracks.has(t)))});
+ p.querySelectorAll("[data-sum]").forEach(x=>{const d=x.closest("details"),all=d.querySelector('.chip.all[aria-pressed="true"]'),n=d.querySelectorAll('.chip[aria-pressed="true"]:not(.all)').length;x.textContent=all?"All":n?n+" picked":""});
+ p.querySelector("[data-near]").checked=S.near;const ri=p.querySelector("[data-rad]");if(document.activeElement!==ri)ri.value=S.rad;
+ p.querySelector("[data-star]").checked=S.star;p.querySelector("[data-starn]").textContent=stars.size?`(${stars.size} starred)`:"(none starred yet)"});
+const saveH=()=>{try{localStorage.setItem("sfc-hl",JSON.stringify({types:[...H.types],series:[...H.series],tracks:[...H.tracks],star:H.star,near:H.near,rad:H.rad}))}catch(x){}};
 const tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);
-$("#series").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.t)tog(F.types,b.dataset.t);else tog(F.series,b.dataset.s);syncChips();render()};
-$("#tracks").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.rg){const l=REGT.find(x=>x[0]===b.dataset.rg)[1];const all=l.every(t=>F.tracks.has(t));l.forEach(t=>all?F.tracks.delete(t):F.tracks.add(t))}
- else tog(F.tracks,b.dataset.tr);syncChips();render()};
-$("#hpanel").addEventListener("click",e=>{const b=e.target.closest("[data-hs],[data-htr]");if(!b)return;
- if(b.dataset.hs!=null)tog(H.series,b.dataset.hs);else tog(H.tracks,b.dataset.htr);saveH();syncChips();render()});
-$("#hStar").onchange=e=>{H.star=e.target.checked;saveH();render()};
-$("#hNear").onchange=e=>{H.near=e.target.checked;saveH();if(H.near&&!LOC){const i=$('[data-loc="h"] input');i&&i.focus()}render()};
-$("#hRad").onchange=e=>{H.rad=+e.target.value;H.near=true;saveH();syncChips();render()};
-$("#hclear").onclick=()=>{H.series.clear();H.tracks.clear();H.star=false;H.near=false;saveH();syncChips();render()};
-$("#hfind").oninput=e=>{const q=e.target.value.trim().toLowerCase();
- document.querySelectorAll("#hpanel .hg").forEach(d=>{let any=false;d.querySelectorAll(".chip").forEach(c=>{const m=!q||(c.textContent+" "+c.title).toLowerCase().includes(q);c.hidden=!m;if(m)any=true});
-  d.querySelectorAll(".sub,.hint").forEach(x=>x.hidden=!!q);d.hidden=!!q&&!any;d.open=!!q&&any})};
+const resetF=()=>{Object.assign(F,{q:"",near:false,star:false});F.types.clear();F.series.clear();F.tracks.clear();$("#q").value="";syncChips();render()};
+const clearH=()=>{H.types.clear();H.series.clear();H.tracks.clear();H.star=false;H.near=false;saveH();syncChips();render()};
+const changed=k=>{if(k==="h")saveH();syncChips();render()};
+let radT;
+document.querySelectorAll(".pane").forEach(p=>{const k=p.dataset.k,S=PANE[k];
+ p.addEventListener("click",e=>{if(e.target.closest("[data-close]")){closeP();return}if(e.target.closest("[data-clear]")){k==="f"?resetF():clearH();return}
+  const b=e.target.closest(".chips2 .chip");if(!b)return;const d=b.dataset;
+  if(d[k+"t"])tog(S.types,d[k+"t"]);else if(d[k+"s"])tog(S.series,d[k+"s"]);else if(d[k+"tr"])tog(S.tracks,d[k+"tr"]);
+  else if(d[k+"rg"]){const l=REGT.find(x=>x[0]===d[k+"rg"])[1],all=l.every(t=>S.tracks.has(t));l.forEach(t=>all?S.tracks.delete(t):S.tracks.add(t))}else return;changed(k)});
+ p.querySelector("[data-near]").onchange=e=>{S.near=e.target.checked;if(S.near&&!LOC){const i=p.querySelector("[data-loc] input");i&&i.focus()}changed(k)};
+ p.querySelector("[data-rad]").oninput=e=>{const v=Math.round(+e.target.value);if(!(v>0))return;S.rad=Math.min(v,3000);S.near=true;clearTimeout(radT);radT=setTimeout(()=>changed(k),300)};
+ p.querySelector("[data-rad]").onblur=()=>syncChips();
+ p.querySelector("[data-star]").onchange=e=>{S.star=e.target.checked;changed(k)};
+ p.querySelector("[data-find]").oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  p.querySelectorAll(".hg").forEach(d=>{let any=false;d.querySelectorAll(".chip").forEach(c=>{const m=!q||(c.textContent+" "+c.title).toLowerCase().includes(q);c.hidden=!m;if(m)any=true});
+   d.querySelectorAll(".sub,.hint").forEach(x=>x.hidden=!!q);d.hidden=!!q&&!any;d.open=!!q&&any})}});
 $("#q").oninput=e=>{F.q=e.target.value;render()};
-$("#rad").onchange=e=>{F.rad=+e.target.value;if(F.rad&&!LOC){const i=$('[data-loc="f"] input');i&&i.focus()}render()};
-$("#onlyStar").onchange=e=>{F.star=e.target.checked;render()};
-$("#reset").onclick=()=>{Object.assign(F,{q:"",rad:0,star:false});F.types.clear();F.series.clear();F.tracks.clear();$("#q").value="";syncChips();render()};
 
-/* panels: filters pop out from the top bar; highlight sits beside the list on wide screens and slides up on phones */
+/* Filters drops down from its button (a sheet on phones); Highlight sits left of the list on wide screens and slides up on phones */
 let opener=null;
 const wide=()=>matchMedia("(min-width:1100px)").matches;
-function closeP(){$("#fpanel").hidden=true;$("#hpanel").classList.remove("open");$("#scrim").hidden=true;document.documentElement.style.overflow="";
- $("#fBtn").setAttribute("aria-expanded","false");$("#hBtn").setAttribute("aria-expanded","false");if(opener){opener.focus();opener=null}}
-function openP(which){closeP();opener=which==="f"?$("#fBtn"):$("#hBtn");$("#scrim").hidden=false;document.documentElement.style.overflow="hidden";opener.setAttribute("aria-expanded","true");
- if(which==="f"){$("#fpanel").hidden=false;$("#fpanel .x").focus()}else{const p=$("#hpanel");p.classList.add("open");p.scrollTop=0;$("#hpanel .x").focus()}}
-$("#fBtn").onclick=()=>$("#fpanel").hidden?openP("f"):closeP();
+function closeP(){$("#fpanel").classList.remove("open");$("#hpanel").classList.remove("open");$("#scrim").hidden=true;document.documentElement.style.overflow="";
+ ["#fBtn","#hBtn"].forEach(x=>$(x).setAttribute("aria-expanded","false"));if(opener){opener.focus();opener=null}}
+function openP(w){closeP();opener=$(w==="f"?"#fBtn":"#hBtn");const p=$(w==="f"?"#fpanel":"#hpanel");
+ if(w==="f"){const r=opener.getBoundingClientRect();p.style.setProperty("--ftop",Math.max(8,Math.round(r.bottom+8))+"px");p.style.setProperty("--fright",Math.max(8,Math.round(document.documentElement.clientWidth-r.right))+"px")}
+ p.classList.add("open");$("#scrim").hidden=false;document.documentElement.style.overflow="hidden";opener.setAttribute("aria-expanded","true");p.querySelector(".x").focus()}
+$("#fBtn").onclick=()=>$("#fpanel").classList.contains("open")?closeP():openP("f");
 $("#hBtn").onclick=()=>$("#hpanel").classList.contains("open")?closeP():openP("h");
-$("#scrim").onclick=closeP;$("#fpanel").addEventListener("click",e=>{if(e.target===e.currentTarget||e.target.closest("[data-close]"))closeP()});
-$("#hpanel").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeP()});
+$("#scrim").onclick=closeP;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#scrim").hidden)closeP()});
-addEventListener("resize",()=>{if(wide()&&$("#hpanel").classList.contains("open"))closeP()});
+addEventListener("resize",()=>{if($("#fpanel").classList.contains("open")||(wide()&&$("#hpanel").classList.contains("open")))closeP()});
 
 /* location: zip code, city or "use my location"; looked up from a bundled list that loads only when needed */
 let PL=null;
@@ -513,19 +498,19 @@ document.querySelectorAll("[data-loc]").forEach(b=>{b.innerHTML=`<div class="loc
 /* tags under the top bar show what's filtered; tags in the panel show what's highlighted */
 const sLabel=k=>k.includes("@")?k.replace("@"," · "):(LABEL[k]||k);
 function chrome(L){const ft=[...[...F.types].map(t=>[`t:${t}`,`All ${t}`]),...[...F.series].map(k=>[`s:${k}`,sLabel(k)]),...[...F.tracks].map(t=>[`r:${t}`,t])];
- if(F.rad&&LOC)ft.push(["d:",`Within ${F.rad} mi of ${LOC.label}`]);if(F.star)ft.push(["m:","★ My events only"]);
+ if(F.near&&LOC)ft.push(["d:",`Within ${F.rad} mi of ${LOC.label}`]);if(F.star)ft.push(["m:","★ My events only"]);
  if(F.q.trim())ft.push(["q:",`“${F.q.trim()}”`]);
  $("#ftags").innerHTML=ft.length?`<span class="lbl">Showing only</span>`+ft.map(([k,l])=>`<button class="tag2" data-untag="${esc(k)}" title="Remove">${esc(l)}</button>`).join("")+`<button class="tagclr" data-untag="all">Clear all</button>`:"";
- const ht=[...[...H.series].map(k=>[`s:${k}`,sLabel(k)]),...[...H.tracks].map(t=>[`r:${t}`,t])];if(H.star)ht.push(["m:","★ My events"]);if(H.near&&LOC)ht.push(["d:",`Within ${H.rad} mi`]);
- $("#htags").innerHTML=ht.map(([k,l])=>`<button class="tag2" data-unhl="${esc(k)}" title="Stop highlighting">${esc(l)}</button>`).join("");
- $("#hclear").hidden=!ht.length;
+ const ht=[...[...H.types].map(t=>[`t:${t}`,`All ${t}`]),...[...H.series].map(k=>[`s:${k}`,sLabel(k)]),...[...H.tracks].map(t=>[`r:${t}`,t])];if(H.star)ht.push(["m:","★ My events"]);if(H.near&&LOC)ht.push(["d:",`Within ${H.rad} mi`]);
+ $("#hpanel [data-tags]").innerHTML=ht.map(([k,l])=>`<button class="tag2" data-unhl="${esc(k)}" title="Stop highlighting">${esc(l)}</button>`).join("");
+ $("#hpanel [data-clear]").hidden=!ht.length;$("#fpanel [data-clear]").hidden=!ft.length;
  const fn=ft.length,hn=ht.length;$("#fN").textContent=fn||"";$("#hN").textContent=hn||"";$("#hBtn").classList.toggle("hl",hn>0);
  $("#fdone").textContent=`Show ${L.length} event${L.length===1?"":"s"}`;
- if(H.near&&!LOC)$("#htags").insertAdjacentHTML("beforeend",'<span class="hint2">Set your location below to highlight nearby events.</span>')}
+ if(H.near&&!LOC)$("#hpanel [data-tags]").insertAdjacentHTML("beforeend",'<span class="hint2">Set your location below to highlight nearby events.</span>')}
 $("#ftags").onclick=e=>{const b=e.target.closest("[data-untag]");if(!b)return;const [k,...r]=b.dataset.untag.split(":"),v=r.join(":");
- if(k==="all"){$("#reset").click();return}if(k==="t")F.types.delete(v);if(k==="s")F.series.delete(v);if(k==="r")F.tracks.delete(v);if(k==="d")F.rad=0;if(k==="m")F.star=false;if(k==="q"){F.q="";$("#q").value=""}syncChips();render()};
-$("#htags").onclick=e=>{const b=e.target.closest("[data-unhl]");if(!b)return;const [k,...r]=b.dataset.unhl.split(":"),v=r.join(":");
- if(k==="s")H.series.delete(v);if(k==="r")H.tracks.delete(v);if(k==="m")H.star=false;if(k==="d")H.near=false;saveH();syncChips();render()};
+ if(k==="all"){resetF();return}if(k==="t")F.types.delete(v);if(k==="s")F.series.delete(v);if(k==="r")F.tracks.delete(v);if(k==="d")F.near=false;if(k==="m")F.star=false;if(k==="q"){F.q="";$("#q").value=""}syncChips();render()};
+$("#hpanel [data-tags]").onclick=e=>{const b=e.target.closest("[data-unhl]");if(!b)return;const [k,...r]=b.dataset.unhl.split(":"),v=r.join(":");
+ if(k==="t")H.types.delete(v);if(k==="s")H.series.delete(v);if(k==="r")H.tracks.delete(v);if(k==="m")H.star=false;if(k==="d")H.near=false;saveH();syncChips();render()};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)};
 const doCopy=async()=>{const L=picked(filtered()).slice(0,60);
  const txt="SFC Garage | upcoming track events\n"+L.map(e=>`${fmtRange(e.s,e.e)} · ${label(e)} @ ${e.track}, ${e.st} (${e.type}${e.fmt?", "+e.fmt:""})`).join("\n")+"\n#SFCgarage #trackday #grassrootsmotorsport";
@@ -576,11 +561,14 @@ function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(c
 
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.h=(o.h||0)+(isHL(e)?1:0);o.types[e.cv]=(o.types[e.cv]||0)+1});
  const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=LOC?[LOC.lat,LOC.lon]:null;
- const pins=[...arr].reverse().map(o=>{const dm=hlm&&!o.h,[x,y]=PROJ(o.t[1],o.t[0]),r=dm?4+Math.sqrt(o.n)*1.5:7+Math.sqrt(hlm?o.h:o.n)*3,top=Object.entries(o.types).sort((a,b)=>b[1]-a[1])[0][0];
-  return `<g class="pin${F.tracks.has(o.name)?" on":""}${dm?" dim":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${hlm?`${o.h||0} of ${o.n}`:o.n} event${o.n>1?"s":""}${hlm?" highlighted":""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(${top})" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${hlm?o.h:o.n}</text></g>`}).join("");
+ const pie=(x,y,r,ty)=>{const ent=TYPES.map(([,c])=>[c,ty[c]||0]).filter(v=>v[1]),tot=ent.reduce((a,v)=>a+v[1],0),f=n=>n.toFixed(1);
+  if(ent.length===1)return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="var(${ent[0][0]})"/>`;
+  let a0=-Math.PI/2,out="";ent.forEach(([c,n])=>{const a1=a0+n/tot*2*Math.PI;out+=`<path d="M${f(x)},${f(y)}L${f(x+r*Math.cos(a0))},${f(y+r*Math.sin(a0))}A${f(r)},${f(r)} 0 ${a1-a0>Math.PI?1:0} 1 ${f(x+r*Math.cos(a1))},${f(y+r*Math.sin(a1))}Z" fill="var(${c})"/>`;a0=a1});return out};
+ const pins=[...arr].reverse().map(o=>{const dm=hlm&&!o.h,[x,y]=PROJ(o.t[1],o.t[0]),r=7+Math.sqrt(o.n)*3,mix=TYPES.filter(([,c])=>o.types[c]).map(([t,c])=>`${o.types[c]} ${t}`).join(", ");
+  return `<g class="pin${F.tracks.has(o.name)?" on":""}${dm?" dim":""}${hlm&&o.h?" hlp":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${mix}${hlm?` (${o.h||0} highlighted)`:""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events: ${mix}">${pie(x,y,r,o.types)}<circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${o.n}</text></g>`}).join("");
  let ring="";const rg=(rad,c)=>{const [x,y]=PROJ(h[1],h[0]);const [x2]=PROJ(h[1]+rad/(69*Math.cos(h[0]*Math.PI/180)),h[0]);return `<g class="home${c}"><circle cx="${x}" cy="${y}" r="${Math.abs(x2-x).toFixed(0)}"/></g>`};
- if(h&&F.rad)ring+=rg(F.rad,"");if(h&&H.near)ring+=rg(H.rad," hlr");
- return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks have highlighted events; the number on each dot counts them, and grey dots are tracks with none.`:" Bigger dot, busier track; colour shows the most common event type."} Tap a track to see its dates.</div>
+ if(h&&F.near)ring+=rg(F.rad,"");if(h&&H.near)ring+=rg(H.rad," hlr");
+ return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks have highlighted events (yellow ring); grey dots have none.`:" Bigger dot, busier track; each dot is split by event type."} Tap a track to see its dates.</div>
  <div class="mapwrap"><div class="map" id="map"><svg viewBox="0 0 975 610" role="img" aria-label="Map of tracks"><path class="land" d="${LAND}"/><path class="borders" d="${BORDERS}"/>${ring}${pins}</svg><div class="tip" id="tip"></div></div>
  <div class="tlist">${arr.map(o=>`<button data-track="${esc(o.name)}"${hlm&&!o.h?' class="dim"':""}><span><b>${esc(o.name)}</b> <small>${o.t[2]}${h?" · "+Math.round(miles(h[0],h[1],o.t[0],o.t[1])).toLocaleString()+" mi":""}</small></span><span>${hlm?`${o.h||0}/${o.n}`:o.n}</span></button>`).join("")||'<p class="empty">No tracks match.</p>'}</div></div>`}
 
@@ -615,7 +603,7 @@ $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[d
  if(t.dataset.track!=null){const tr=t.dataset.track;if(F.tracks.size===1&&F.tracks.has(tr)&&view==="list")F.tracks.clear();else F.tracks=new Set([tr]);syncChips();if(view!=="list"){location.hash="list"}else render();scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.m){calM+=+t.dataset.m;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}selDay=null;render();return}
  if(t.dataset.day!=null){const d=+t.dataset.day;selDay=selDay===d?null:d;render();return}
- if(t.dataset.reset!=null){$("#reset").click();return}
+ if(t.dataset.reset!=null){resetF();return}
  });
 $("#view").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".pin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 $("#view").addEventListener("mousemove",e=>{const p=e.target.closest(".pin"),tip=$("#tip");if(!tip)return;if(!p){tip.style.display="none";return}
@@ -627,7 +615,7 @@ $("#ftnote").textContent=`${EV.length} upcoming events across ${new Set(EV.map(e
 $("#upd").textContent=`Rolling 12 months · updated ${UPDATED}`;
 try{const l=JSON.parse(localStorage.getItem("sfc-loc")||"null");if(l&&isFinite(l.lat)&&isFinite(l.lon))LOC={label:String(l.label),lat:+l.lat,lon:+l.lon};
  else{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h])LOC={label:h,lat:TRACKS[h][0],lon:TRACKS[h][1]}}}catch(e){}
-try{const h=JSON.parse(localStorage.getItem("sfc-hl")||"null");if(h){(h.series||[]).forEach(k=>H.series.add(String(k)));(h.tracks||[]).forEach(k=>TRACKS[k]&&H.tracks.add(k));H.star=!!h.star;H.near=!!h.near;if([100,250,400,600,900].includes(h.rad))H.rad=h.rad}}catch(e){}
+try{const h=JSON.parse(localStorage.getItem("sfc-hl")||"null");if(h){(h.types||[]).forEach(t=>TYPES.some(x=>x[0]===t)&&H.types.add(t));(h.series||[]).forEach(k=>H.series.add(String(k)));(h.tracks||[]).forEach(k=>TRACKS[k]&&H.tracks.add(k));H.star=!!h.star;H.near=!!h.near;if(h.rad>0&&h.rad<=3000)H.rad=Math.round(h.rad)}}catch(e){}
 drawLoc();syncChips();
 const ro=new ResizeObserver(()=>strip(filtered()));ro.observe($("#strip"));
 route();
