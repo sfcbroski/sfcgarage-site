@@ -22,6 +22,9 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
+/* big screens: use the whole width, and let the event list flow into columns */
+.cards{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px;align-items:start}
+@media(min-width:1600px){.wrap{max-width:none}.layout{grid-template-columns:360px minmax(0,1fr)}.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,600px),1fr))}}
 /* hero */
 .hero{background:var(--y);color:var(--yi);padding:clamp(20px,3vw,40px) max(4vw,16px) clamp(18px,2.4vw,30px)}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
@@ -523,7 +526,7 @@ function listView(L){if(!L.length)return empty();const g=new Map(),M0=monday(TOD
  return `<div class="count">${L.length} upcoming events${HLON()?hlCount(L):""} ${acts}</div>`+
  [...g].map(([k,{s,a}])=>{const D=dt(s),y=k[0]==="m"?D.getUTCFullYear():yearOf(s+6);const yh=y!==lastY&&k[0]==="m"?`<div class="yr cond">${y}</div>`:"";if(k[0]==="m")lastY=y;
   const lbl=k==="w0"?"This week":k==="w1"?"Next week":MONL[D.getUTCMonth()];
-  return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}${HLON()?` · ${a.filter(hit).length} highlighted`:""}</small></h2>${cards(a)}`}).join("")}
+  return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}${HLON()?` · ${a.filter(hit).length} highlighted`:""}</small></h2><div class="cards">${cards(a)}</div>`}).join("")}
 function empty(){return `<div class="empty"><h2 class="cond">No upcoming events match</h2><p>Loosen a filter or <button class="btn ghost" data-reset>reset everything</button></p></div>`}
 
 function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),lead=dt(first).getUTCDay();
@@ -534,7 +537,7 @@ function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(c
  const canPrev=first>firstMonth,canNext=Date.UTC(calY,calM+1,1)/MS<=lastEvent;
  const pm=(calM+11)%12,nm=(calM+1)%12;
  return `<div class="calhead"><button class="btn ghost" data-m="-1" ${canPrev?"":"disabled"} aria-label="Previous month">‹<span> ${MON[pm]}</span></button><h2 class="cond">${MONL[calM]} ${calY}</h2><button class="btn ghost" data-m="1" ${canNext?"":"disabled"} aria-label="Next month"><span>${MON[nm]} </span>›</button></div>
- <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(hit).length} highlighted`:""}</small></h2>${pick.length?cards(pick):'<p class="count">Nothing on the books.</p>'}`}
+ <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(hit).length} highlighted`:""}</small></h2>${pick.length?`<div class="cards">${cards(pick)}</div>`:'<p class="count">Nothing on the books.</p>'}`}
 
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.h=(o.h||0)+(isHL(e)?1:0);o.types[e.cv]=(o.types[e.cv]||0)+1});
  const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=LOC?[LOC.lat,LOC.lon]:null;
