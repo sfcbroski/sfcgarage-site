@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <title>Track Calendar | SFC Garage</title>
-<meta name="description" content="Rolling calendar of club racing, track days and pro motorsport events: filter by series, type and distance from your home track.">
+<meta name="description" content="Rolling calendar of club racing, track days and pro motorsport events: filter or highlight by series, track and distance from your zip code or city.">
 <style>
 /* VOICE: grassroots motorsport, friendly and quick to scan, like a paddock notice board.
    IDEA: the pit board and timing sheet: a hi-vis yellow band, a black board with the season on it.
@@ -69,7 +69,6 @@ select{height:36px;border:1px solid var(--line);background:var(--card);border-ra
 .lbl{font-size:14px;color:var(--mute);font-weight:600}
 .btn{height:36px;border:0;background:var(--y);color:#141414;border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.more{display:none}
 /* list */
 main{padding:18px max(4vw,16px) 40px}
 .count{color:var(--mute);font-weight:600;margin-bottom:8px}
@@ -163,31 +162,105 @@ footer p{margin:6px 0;max-width:60ch}
 .ev{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d a" "w w"}.ev>.date{grid-area:d}.ev>.acts{grid-area:a}.ev>div:nth-child(2){grid-area:w}
 .date{font-size:20px}.date small{display:inline;margin-left:8px}
 .day{min-height:54px}.calhead h2{font-size:24px}.calhead .btn span{display:none}.bar{font-size:0;height:6px;padding:0}.plus{font-size:11px}
-.more{display:inline-flex;align-items:center;height:44px}.adv{display:none}.adv.open{display:flex}
 }
 @media(prefers-reduced-motion:reduce){.tag b{transition:none}}
-/* highlight mode */
-.pmhint{font-size:13px;color:var(--mute)}
-.hlmode #onlyStar[aria-pressed=true],.hlmode #series .chip[data-s][aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
+/* highlight */
 .ev.hl{box-shadow:0 0 0 2px var(--y),0 2px 0 2px rgba(0,0,0,.08)}
 .ev.live.hl{box-shadow:inset 0 0 0 2px var(--red),0 0 0 2px var(--y)}
 .ev.dim{opacity:.55;filter:grayscale(1);transition:opacity .15s}
 .ev.live.dim{box-shadow:none}
 .ev.dim:hover,.ev.dim:focus-within{opacity:1;filter:none}
 .count b{color:var(--ink)}
-.count .chip{height:32px;font-size:14px;margin-left:6px;background:var(--y);color:#141414;border-color:var(--y);font-weight:600}
+.count .chip{height:32px;font-size:14px;margin-left:6px}
+.count .chip.y{background:var(--y);color:#141414;border-color:var(--y);font-weight:600}
 .bar.dim{background:light-dark(#dedcd5,#34373c);color:var(--mute)}
 .day.hlday .n::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);border:1px solid #141414;margin-left:4px;vertical-align:1px}
 .pin.dim circle{fill:light-dark(#b9b7b0,#55595f);fill-opacity:.7}
 .pin.dim text{display:none}
 .tlist button.dim{opacity:.5}
+.home.hlr circle{stroke:#c99a00;stroke-width:2}
+/* top bar buttons, tags */
+.tbtn{height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbtn.hl{background:var(--y);border-color:var(--y);color:#141414}
+.badge{min-width:22px;height:22px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;display:inline-grid;place-items:center;padding:0 6px}
+.badge:empty{display:none}
+.tbtn.hl .badge{background:#141414;color:var(--y)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tags:empty{display:none}
+.tag2{height:32px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 10px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tag2::after{content:"✕";font-size:11px;opacity:.6}
+.tag2:hover{border-color:var(--ink)}
+.tags .lbl{margin-right:2px}
+.tagclr{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);text-decoration:underline;padding:4px}
+/* layout: list beside the highlight panel */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+/* panels */
+.hpanel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--y);border-radius:10px;padding:12px 14px 16px;overscroll-behavior:contain}
+.phead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.phead h2{font-size:26px}
+.phead .x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:18px}
+.hpanel .phead .x{display:none}
+.psec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.psec h3{font-size:19px;margin-bottom:6px}
+.hint2{font-size:14px;color:var(--mute);margin:4px 0 0}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.tgl input{width:22px;height:22px;accent-color:#141414;margin:0}
+.locbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.locform{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.locform[hidden]{display:none}
+.locbox input{flex:1 1 150px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;font-size:16px}
+.locbox .btn{height:40px}
+.locnow{width:100%;font-size:14px;color:var(--mute)}
+.locnow b{color:var(--ink)}
+.locopts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.locopts:empty{display:none}
+.find{width:100%;height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;font-size:16px;margin-bottom:8px}
+.hg{border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.hg>summary{cursor:pointer;padding:8px 10px;font:800 17px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.hg>summary::-webkit-details-marker{display:none}
+.hg>summary::after{content:"+";font-family:Barlow;font-weight:600;color:var(--mute)}.hg[open]>summary::after{content:"−"}
+.hg>summary small{font:600 13px Barlow,sans-serif;color:#141414;background:var(--y);border-radius:99px;padding:1px 8px;margin-left:auto}
+.hg>summary small:empty{display:none}
+.hg .chips2{padding:0 8px 10px}
+.hg .chip[aria-pressed=true]{background:var(--y);border-color:#141414;color:#141414}
+.hg[hidden],.chip[hidden]{display:none}
+.hpanel .chip.sm{height:34px}
+.pop{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;padding:min(4vh,32px) 16px}
+.pop[hidden]{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19}
+.scrim[hidden]{display:none}
+.popin{background:var(--bg);color:var(--ink);border-radius:12px;width:min(1180px,100%);max-height:calc(100vh - 2*min(4vh,32px));display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.popin>.phead{padding:12px 16px;border-bottom:1px solid var(--line)}
+.pbody{overflow:auto;padding:4px 16px 16px;overscroll-behavior:contain}
+.pfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
+.pfoot .btn{height:44px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.pgrid .psec:first-child,.pgrid .psec:nth-child(2){border-top:0}
+@media(max-width:1099px){
+ .layout{display:block}
+ .hpanel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;max-height:85vh;border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .2s;visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+ .hpanel.open{transform:none;visibility:visible}
+ .hpanel .phead .x{display:block}
+ .hpanel .phead{position:sticky;top:-12px;background:var(--card);margin:-12px -14px 0;padding:10px 14px;z-index:1}
+}
+@media(min-width:1100px){#hBtn{display:none}}
+@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .rail .row:first-child{gap:6px}
+ .search{flex:1 1 0;order:0}
+ .tbtn{order:1;padding:0 10px}
+ .tabs{order:2;flex:1 1 100%}.tabs a{flex:1;justify-content:center;padding:0 8px}
+ .count .chip{height:30px;font-size:13px;margin:4px 4px 0 0}
+ .pop{padding:0}.popin{border-radius:0;height:100%;max-height:none}
+}
 .tg-link{font-size:13px;font-weight:600;background:var(--y);color:var(--k);border-radius:99px;padding:1px 8px;text-decoration:none;white-space:nowrap}
 </style>
 <link rel="canonical" href="https://sfcgarage.com/calendar.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sfcgarage.com/calendar.html">
 <meta property="og:title" content="Track Calendar | SFC Garage">
-<meta property="og:description" content="Rolling calendar of club racing, track days and pro motorsport events: filter by series, type and distance from your home track.">
+<meta property="og:description" content="Rolling calendar of club racing, track days and pro motorsport events: filter or highlight by series, track and distance from your zip code or city.">
 <meta property="og:image" content="https://sfcgarage.com/assets/og-calendar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -221,28 +294,44 @@ footer p{margin:6px 0;max-width:60ch}
 <div class="rail">
  <div class="wrap">
   <div class="row">
-   <input class="search" id="q" type="search" placeholder="Search tracks, series, states…" aria-label="Search">
+   <input class="search" id="q" type="search" placeholder="Search tracks, series…" aria-label="Search">
    <nav class="tabs" aria-label="View">
     <a href="#list" data-v="list">List</a><a href="#calendar" data-v="calendar">Calendar</a><a href="#map" data-v="map">Map</a>
    </nav>
-   <button class="chip more" id="moreBtn" aria-expanded="false">Filters</button>
+   <button class="tbtn" id="fBtn" aria-expanded="false" aria-controls="fpanel">Filters<span class="badge" id="fN"></span></button>
+   <button class="tbtn" id="hBtn" aria-expanded="false" aria-controls="hpanel">Highlight<span class="badge" id="hN"></span></button>
   </div>
-  <div class="row adv" id="adv0"><span class="lbl">Filter by</span><div class="seg" id="fby" role="group" aria-label="Filter by"><button type="button" data-mode="series" aria-pressed="true">Series</button><button type="button" data-mode="tracks" aria-pressed="false">Track</button></div><span class="lbl" style="margin-left:8px">Series and ★ picks</span><div class="seg" id="pmode" role="group" aria-label="What series picks do"><button type="button" data-pm="filter" aria-pressed="true">Filter</button><button type="button" data-pm="hl" aria-pressed="false">Highlight</button></div><button class="chip" id="clearPick" hidden>Clear picks ✕</button><span class="pmhint" id="pmhint"></span></div>
-  <div class="row adv" id="adv1"><div class="tgroups" id="series" aria-label="Series by event type"></div><div class="tgroups" id="tracks" aria-label="Tracks by region" hidden></div></div>
-  <div class="row adv" id="adv2">
-   <span class="lbl">Home</span>
-   <select id="home" aria-label="Home track"><option value="">Anywhere</option></select>
-   <select id="rad" aria-label="Distance"><option value="0">any distance</option><option>250</option><option>400</option><option>600</option><option>900</option></select>
-   <button class="chip" id="onlyStar" aria-pressed="false">★ My events</button>
-   <button class="btn ghost" id="reset">Reset</button>
-   <button class="btn" id="copy">Copy list as post</button>
-   <button class="btn ghost" id="ics" title="Download your starred events, or everything shown, as a calendar file">Save to my calendar</button>
-  </div>
+  <div class="row tags" id="ftags"></div>
  </div>
 </div>
 
-<main><div class="wrap" id="view"></div>
-<details class="wrap waiting"><summary>Schedules we're still waiting on</summary><ul id="waiting"></ul><p id="ftnote"></p><p>This calendar is a living list: as organizers publish dates they get added, and finished events drop off on their own.</p></details></main>
+<div class="scrim" id="scrim" hidden></div>
+<div class="pop" id="fpanel" role="dialog" aria-modal="true" aria-labelledby="fttl" hidden>
+ <div class="popin">
+  <div class="phead"><h2 id="fttl">Filters</h2><span class="hint2">Show only the events that match</span><button class="x" data-close aria-label="Close filters">✕</button></div>
+  <div class="pbody">
+   <div class="pgrid">
+    <section class="psec"><h3>Distance</h3><div class="locbox" data-loc="f"></div>
+     <label class="tgl">Show events <select id="rad" aria-label="Distance"><option value="0">at any distance</option><option value="100">within 100 mi</option><option value="250">within 250 mi</option><option value="400">within 400 mi</option><option value="600">within 600 mi</option><option value="900">within 900 mi</option></select></label></section>
+    <section class="psec"><h3>My events</h3><label class="tgl"><input type="checkbox" id="onlyStar"> Only events I've starred ★ <span class="hint2" id="starN"></span></label></section>
+   </div>
+   <section class="psec"><h3>Series and event type</h3><p class="hint2">Tap a type name for all its events, or pick single series.</p><div class="tgroups" id="series" aria-label="Series by event type"></div></section>
+   <section class="psec"><h3>Tracks</h3><div class="tgroups" id="tracks" aria-label="Tracks by region"></div></section>
+  </div>
+  <div class="pfoot"><button class="btn ghost" id="reset">Clear filters</button><button class="btn" data-close id="fdone">Show events</button></div>
+ </div>
+</div>
+
+<main><div class="wrap layout"><div id="view"></div>
+<aside class="hpanel" id="hpanel" aria-labelledby="httl">
+ <div class="phead"><h2 id="httl">Highlight</h2><button class="tagclr" id="hclear">Clear</button><button class="x" data-close aria-label="Close highlight">✕</button></div>
+ <p class="hint2">Make your picks stand out. Everything else stays in view, faded.</p>
+ <div class="tags" id="htags" style="margin-top:8px"></div>
+ <section class="psec"><label class="tgl"><input type="checkbox" id="hStar"> ★ My starred events <span class="hint2" id="hStarN"></span></label></section>
+ <section class="psec"><h3>Near me</h3><label class="tgl"><input type="checkbox" id="hNear"> Within <select id="hRad" aria-label="Highlight distance"><option>100</option><option selected>250</option><option>400</option><option>600</option><option>900</option></select> miles</label><div class="locbox" data-loc="h"></div></section>
+ <section class="psec"><h3>Series and tracks</h3><input class="find" id="hfind" type="search" placeholder="Find a series or track" aria-label="Find a series or track to highlight"><div id="hseries"></div><div id="htracks"></div></section>
+</aside></div>
+<details class="wrap waiting"><summary>Schedules we're still waiting on</summary><ul id="waiting"></ul><p id="ftnote"></p><p>This calendar is a living list: as organizers publish dates they get added, and finished events drop off on their own.</p><p>Zip code and city locations are approximate, from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p></details></main>
 
 <footer class="site-foot"><div class="wrap">
 <div><img src="assets/logo-reversed.svg" alt="SFC Garage"><p>Simple Fun Cars. Grassroots racing help for club racers and new track drivers, from someone who wrenches and races his own cars.</p><p><a href="first-track-day.html" style="color:var(--y)">New to track days? Start here</a>.</p><p>Now booking one-on-one coaching. <a href="coaching.html" style="color:var(--y)">Request coaching</a>. Trackside support coming later.</p><p><a href="mailto:brian@sfcgarage.com" style="color:var(--y)">brian@sfcgarage.com</a></p></div>
@@ -288,30 +377,29 @@ const PROJ=(()=>{const r=Math.PI/180,p0=29.5*r,p1=45.5*r,n=(Math.sin(p0)+Math.si
 let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem("sfc-stars-v2")||"[]"))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem("sfc-stars-v2",JSON.stringify([...stars]))}catch(e){}};
 const GUIDE={"Hallett": "tracks/hallett-ccw.html"};
-const F={q:"",types:new Set(),series:new Set(),home:"",rad:0,region:"",star:false,tracks:new Set(),hl:false};
+const F={q:"",types:new Set(),series:new Set(),tracks:new Set(),rad:0,star:false};
+const H={series:new Set(),tracks:new Set(),star:false,near:false,rad:250};
+let LOC=null;
 const monday=d=>d-((dt(d).getUTCDay()+6)%7);
 const firstMonth=Date.UTC(dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth(),1)/MS;
 const lastEvent=Math.max(TODAY,...EV.map(e=>e.e));
 let calY=dt(TODAY).getUTCFullYear(),calM=dt(TODAY).getUTCMonth(),selDay=null;
 
-const homeT=()=>F.home?TRACKS[F.home]:null;
-const dist=e=>{const h=homeT();return h?miles(h[0],h[1],e.lat,e.lon):null};
+const dist=e=>LOC?miles(LOC.lat,LOC.lon,e.lat,e.lon):null;
 const ORGS=["SCCA Regional","SCCA","NASA"],orgOf=sr=>ORGS.find(o=>sr===o||sr.startsWith(o+" ")),RGS=e=>e.region?e.region.split("/"):[];
-function seriesHit(e){const o=orgOf(e.series);if(!o)return F.series.has(e.series);
- const sel=[...F.series].filter(k=>orgOf(k.split("@")[0])===o);if(!sel.length)return false;
+function seriesHit(e,S=F.series){const o=orgOf(e.series);if(!o)return S.has(e.series);
+ const sel=[...S].filter(k=>orgOf(k.split("@")[0])===o);if(!sel.length)return false;
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
  return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
-/* highlight mode: series picks mark events instead of hiding the rest; type, track, search, stars and distance still filter */
-/* in highlight mode, picked series and (with ★ My events on) saved events both count as highlighted */
-const hit=e=>(F.series.size>0&&seriesHit(e))||(F.star&&stars.has(e.id));
-const HLON=()=>F.hl&&(F.series.size>0||F.star),isHL=e=>HLON()&&hit(e);
+/* highlight: an event stands out when it matches any highlight pick */
+const hit=e=>(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
+const HLON=()=>H.series.size>0||H.tracks.size>0||H.star||(H.near&&!!LOC),isHL=e=>HLON()&&hit(e);
 const picked=L=>HLON()?L.filter(hit):L;
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
- if(F.hl){if(F.types.size&&!F.types.has(e.type))return false}
- else if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
+ if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
- if(F.star&&!F.hl&&!stars.has(e.id))return false;
- if(F.home&&F.rad&&dist(e)>F.rad)return false;
+ if(F.star&&!stars.has(e.id))return false;
+ if(LOC&&F.rad&&dist(e)>F.rad)return false;
  if(q&&!(e.series+" "+(FULL[e.series]||"")+" "+e.fam+" "+e.track+" "+e.st+" "+e.type+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
  return true})}
 
@@ -326,57 +414,126 @@ const STYPE={};{const tally={};ALL.forEach(e=>{tally[e.series]=tally[e.series]||
  FAM.forEach(([f,l])=>l.forEach(sr=>{const t=tally[sr];STYPE[sr]=t?Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0]:FAMTYPE[f]}))}
 const tcnt={};EV.forEach(e=>tcnt[e.type]=(tcnt[e.type]||0)+1);
 const LABEL={"SCCA Hoosier":"Super Tour","SCCA Majors":"Majors Tour","SCCA Runoffs":"Runoffs","SCCA Regional":"All regionals"},FAMLABEL={"Sprint & club":"Other club racing"};
-const schip=(sr,lab,tip)=>`<button class="chip sm${cnt[sr]?"":" none"}" data-s="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
+const schip=(sr,lab,tip,a="s")=>`<button class="chip sm${cnt[sr]?"":" none"}" data-${a}="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
 const areasOf=o=>[...new Set(EV.filter(e=>orgOf(e.series)===o).flatMap(RGS))].filter(r=>r!=="National").sort();
-const orgBlock=(o,list)=>{const tiers=list.filter(sr=>orgOf(sr)===o),ar=areasOf(o);
- if(o==="SCCA")return `<span class="sub">SCCA · national tours</span>`+tiers.map(sr=>schip(sr)).join("")+`<span class="sub">SCCA · tour conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`)).join("");
- if(o==="SCCA Regional")return `<span class="sub">SCCA · regionals by region</span>`+tiers.map(sr=>schip(sr)).join("")+ar.map(r=>schip("SCCA Regional@"+r,r,`SCCA ${r} Region regionals`)).join("");
- return `<span class="sub">NASA · region</span>`+tiers.map(sr=>schip(sr,"All NASA")).join("")+ar.map(r=>schip("NASA@"+r,r,`NASA ${r} region (crossover weekends count for both regions)`)).join("")+`<span class="hint">More regions appear as their 2027 calendars post</span>`};
-$("#series").innerHTML=TYPES.map(([t,c])=>{const inT=FAM.map(([f,l])=>[f,l.filter(sr=>STYPE[sr]===t)]).filter(x=>x[1].length);
+const orgBlock=(o,list,a)=>{const tiers=list.filter(sr=>orgOf(sr)===o),ar=areasOf(o);
+ if(o==="SCCA")return `<span class="sub">SCCA · national tours</span>`+tiers.map(sr=>schip(sr,0,0,a)).join("")+`<span class="sub">SCCA · tour conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`,a)).join("");
+ if(o==="SCCA Regional")return `<span class="sub">SCCA · regionals by region</span>`+tiers.map(sr=>schip(sr,0,0,a)).join("")+ar.map(r=>schip("SCCA Regional@"+r,r,`SCCA ${r} Region regionals`,a)).join("");
+ return `<span class="sub">NASA · region</span>`+tiers.map(sr=>schip(sr,"All NASA",0,a)).join("")+ar.map(r=>schip("NASA@"+r,r,`NASA ${r} region (crossover weekends count for both regions)`,a)).join("")+`<span class="hint">More regions appear as their 2027 calendars post</span>`};
+const typeBody=(t,a)=>{const inT=FAM.map(([f,l])=>[f,l.filter(sr=>STYPE[sr]===t)]).filter(x=>x[1].length);
  const flat=inT.flatMap(x=>x[1]),orgsHere=["SCCA","SCCA Regional","NASA"].filter(o=>flat.some(sr=>orgOf(sr)===o));
  const fams=inT.map(([f,l])=>[f,l.filter(sr=>!orgOf(sr))]).filter(x=>x[1].length),labels=orgsHere.length+fams.length>1;
- const body=orgsHere.map(o=>orgBlock(o,flat)).join("")+fams.map(([f,l])=>(labels?`<span class="sub">${esc(FAMLABEL[f]||f)}</span>`:"")+l.map(sr=>schip(sr)).join("")).join("");
- return `<div class="tg" data-g="${t}" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${body}</div></div>`}).join("");
+ return orgsHere.map(o=>orgBlock(o,flat,a)).join("")+fams.map(([f,l])=>(labels?`<span class="sub">${esc(FAMLABEL[f]||f)}</span>`:"")+l.map(sr=>schip(sr,0,0,a)).join("")).join("")};
+$("#series").innerHTML=TYPES.map(([t,c])=>`<div class="tg" data-g="${t}" style="--c:var(${c})"><button class="thead" data-t="${t}" aria-pressed="false" title="Show every ${t} event">${t}<small>${tcnt[t]||0} events · ${TYPEDESC[t]}</small></button><div class="chips2">${typeBody(t,"s")}</div></div>`).join("");
+$("#hseries").innerHTML=TYPES.map(([t])=>`<details class="hg" data-hg="${t}"><summary>${t} series<small data-hsum="${t}"></small></summary><div class="chips2">${typeBody(t,"hs")}</div></details>`).join("");
 const REGIONS=[["West",["CA","OR","WA","AZ","UT","NV","CO","NM","ID","MT"]],["Texas & Oklahoma",["TX","OK","LA","AR"]],["Midwest",["MN","WI","IL","IN","MI","OH","MO","KY","IA","KS","NE"]],["Southeast",["FL","GA","AL","SC","NC","TN","VA","MS"]],["Northeast & Canada",["NY","NJ","PA","CT","NH","MA","WV","MD","DE","VT","ME","RI","ON","QC"]]];
 const trcnt={};EV.forEach(e=>trcnt[e.track]=(trcnt[e.track]||0)+1);
 const REGT=REGIONS.map(([r,sts])=>[r,Object.keys(trcnt).filter(t=>sts.includes(TRACKS[t][2])).sort()]);
 {const placed=new Set(REGT.flatMap(x=>x[1]));const rest=Object.keys(trcnt).filter(t=>!placed.has(t)).sort();if(rest.length)REGT.push(["Other",rest])}
-$("#tracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<div class="tg" style="--c:#141414"><button class="thead" data-rg="${esc(r)}" aria-pressed="false" title="Pick every track in ${esc(r)}">${esc(r)}<small>${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></button><div class="chips2">${l.map(t=>`<button class="chip sm" data-tr="${esc(t)}" aria-pressed="false" title="${esc(t)}, ${TRACKS[t][2]}">${esc(t)}<small>${trcnt[t]}</small></button>`).join("")}</div></div>`).join("");
-$("#home").innerHTML+=Object.keys(TRACKS).sort().map(t=>`<option>${esc(t)}</option>`).join("");
+const tchip=(t,a)=>`<button class="chip sm" data-${a}="${esc(t)}" aria-pressed="false" title="${esc(t)}, ${TRACKS[t][2]}">${esc(t)}<small>${trcnt[t]}</small></button>`;
+$("#tracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<div class="tg" style="--c:#141414"><button class="thead" data-rg="${esc(r)}" aria-pressed="false" title="Pick every track in ${esc(r)}">${esc(r)}<small>${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></button><div class="chips2">${l.map(t=>tchip(t,"tr")).join("")}</div></div>`).join("");
+$("#htracks").innerHTML=REGT.filter(x=>x[1].length).map(([r,l])=>`<details class="hg" data-hr="${esc(r)}"><summary>${esc(r)} tracks<small data-hrsum="${esc(r)}"></small></summary><div class="chips2">${l.map(t=>tchip(t,"htr")).join("")}</div></details>`).join("");
 $("#legend").innerHTML=TYPES.map(([t,c])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("");
 $("#waiting").innerHTML=WAITING.map(([s,w])=>`<li><b>${esc(s)}</b> ${esc(w)}</li>`).join("");
 const syncChips=()=>{document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",F.series.has(b.dataset.s)));
+ document.querySelectorAll("[data-hs]").forEach(b=>b.setAttribute("aria-pressed",H.series.has(b.dataset.hs)));
  document.querySelectorAll("#series [data-t]").forEach(b=>b.setAttribute("aria-pressed",F.types.has(b.dataset.t)));
  document.querySelectorAll("[data-tr]").forEach(b=>b.setAttribute("aria-pressed",F.tracks.has(b.dataset.tr)));
+ document.querySelectorAll("[data-htr]").forEach(b=>b.setAttribute("aria-pressed",H.tracks.has(b.dataset.htr)));
  document.querySelectorAll("[data-rg]").forEach(b=>{const l=REGT.find(x=>x[0]===b.dataset.rg)[1];b.setAttribute("aria-pressed",l.length>0&&l.every(t=>F.tracks.has(t)))});
- $("#clearPick").hidden=!(F.types.size||F.series.size||F.tracks.size)};
+ document.querySelectorAll("[data-hsum]").forEach(x=>{const n=x.closest("details").querySelectorAll('[aria-pressed="true"]').length;x.textContent=n?n+" picked":""});
+ document.querySelectorAll("[data-hrsum]").forEach(x=>{const n=x.closest("details").querySelectorAll('[aria-pressed="true"]').length;x.textContent=n?n+" picked":""});
+ $("#onlyStar").checked=F.star;$("#hStar").checked=H.star;$("#hNear").checked=H.near;$("#hRad").value=String(H.rad);$("#rad").value=String(F.rad);
+ $("#starN").textContent=$("#hStarN").textContent=stars.size?`(${stars.size} starred)`:"(none starred yet)"};
+const saveH=()=>{try{localStorage.setItem("sfc-hl",JSON.stringify({series:[...H.series],tracks:[...H.tracks],star:H.star,near:H.near,rad:H.rad}))}catch(x){}};
+const tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);
 $("#series").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.t){const t=b.dataset.t;F.types.has(t)?F.types.delete(t):F.types.add(t)}
- else{const sr=b.dataset.s;F.series.has(sr)?F.series.delete(sr):F.series.add(sr)}syncChips();render()};
+ if(b.dataset.t)tog(F.types,b.dataset.t);else tog(F.series,b.dataset.s);syncChips();render()};
 $("#tracks").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.rg){const l=REGT.find(x=>x[0]===b.dataset.rg)[1];const all=l.every(t=>F.tracks.has(t));l.forEach(t=>all?F.tracks.delete(t):F.tracks.add(t))}
- else{const t=b.dataset.tr;F.tracks.has(t)?F.tracks.delete(t):F.tracks.add(t)}syncChips();render()};
-$("#fby").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.mode;
- document.querySelectorAll("#fby button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#series").hidden=m!=="series";$("#tracks").hidden=m!=="tracks"};
-const setPM=hl=>{F.hl=hl;document.querySelectorAll("#pmode button").forEach(x=>x.setAttribute("aria-pressed",(x.dataset.pm==="hl")===hl));
- document.documentElement.classList.toggle("hlmode",hl);$("#pmhint").textContent=hl?"Picked series and ★ My events stand out; everything else stays in view, faded":"";try{localStorage.setItem("sfc-pickmode",hl?"hl":"filter")}catch(x){}};
-$("#pmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;setPM(b.dataset.pm==="hl");render()};
-$("#clearPick").onclick=()=>{F.types.clear();F.series.clear();F.tracks.clear();syncChips();render()};
+ else tog(F.tracks,b.dataset.tr);syncChips();render()};
+$("#hpanel").addEventListener("click",e=>{const b=e.target.closest("[data-hs],[data-htr]");if(!b)return;
+ if(b.dataset.hs!=null)tog(H.series,b.dataset.hs);else tog(H.tracks,b.dataset.htr);saveH();syncChips();render()});
+$("#hStar").onchange=e=>{H.star=e.target.checked;saveH();render()};
+$("#hNear").onchange=e=>{H.near=e.target.checked;saveH();if(H.near&&!LOC){const i=$('[data-loc="h"] input');i&&i.focus()}render()};
+$("#hRad").onchange=e=>{H.rad=+e.target.value;H.near=true;saveH();syncChips();render()};
+$("#hclear").onclick=()=>{H.series.clear();H.tracks.clear();H.star=false;H.near=false;saveH();syncChips();render()};
+$("#hfind").oninput=e=>{const q=e.target.value.trim().toLowerCase();
+ document.querySelectorAll("#hpanel .hg").forEach(d=>{let any=false;d.querySelectorAll(".chip").forEach(c=>{const m=!q||(c.textContent+" "+c.title).toLowerCase().includes(q);c.hidden=!m;if(m)any=true});
+  d.querySelectorAll(".sub,.hint").forEach(x=>x.hidden=!!q);d.hidden=!!q&&!any;d.open=!!q&&any})};
 $("#q").oninput=e=>{F.q=e.target.value;render()};
-$("#home").onchange=e=>{F.home=e.target.value;if(F.home&&!F.rad){F.rad=600;$("#rad").value="600"}try{localStorage.setItem("sfc-home",F.home)}catch(x){}render()};
-$("#rad").onchange=e=>{F.rad=+e.target.value;render()};
-$("#onlyStar").onclick=e=>{F.star=!F.star;e.currentTarget.setAttribute("aria-pressed",F.star);render()};
-$("#moreBtn").onclick=e=>{const o=e.currentTarget.getAttribute("aria-expanded")!=="true";e.currentTarget.setAttribute("aria-expanded",o);document.querySelectorAll(".adv").forEach(a=>a.classList.toggle("open",o))};
-$("#reset").onclick=()=>{Object.assign(F,{q:"",home:"",rad:0,region:"",star:false});F.types.clear();F.series.clear();F.tracks.clear();
- $("#q").value="";$("#home").value="";$("#rad").value="0";document.querySelectorAll(".rail [aria-pressed]:not(.seg button)").forEach(b=>b.setAttribute("aria-pressed","false"));syncChips();render()};
+$("#rad").onchange=e=>{F.rad=+e.target.value;if(F.rad&&!LOC){const i=$('[data-loc="f"] input');i&&i.focus()}render()};
+$("#onlyStar").onchange=e=>{F.star=e.target.checked;render()};
+$("#reset").onclick=()=>{Object.assign(F,{q:"",rad:0,star:false});F.types.clear();F.series.clear();F.tracks.clear();$("#q").value="";syncChips();render()};
+
+/* panels: filters pop out from the top bar; highlight sits beside the list on wide screens and slides up on phones */
+let opener=null;
+const wide=()=>matchMedia("(min-width:1100px)").matches;
+function closeP(){$("#fpanel").hidden=true;$("#hpanel").classList.remove("open");$("#scrim").hidden=true;document.documentElement.style.overflow="";
+ $("#fBtn").setAttribute("aria-expanded","false");$("#hBtn").setAttribute("aria-expanded","false");if(opener){opener.focus();opener=null}}
+function openP(which){closeP();opener=which==="f"?$("#fBtn"):$("#hBtn");$("#scrim").hidden=false;document.documentElement.style.overflow="hidden";opener.setAttribute("aria-expanded","true");
+ if(which==="f"){$("#fpanel").hidden=false;$("#fpanel .x").focus()}else{const p=$("#hpanel");p.classList.add("open");p.scrollTop=0;$("#hpanel .x").focus()}}
+$("#fBtn").onclick=()=>$("#fpanel").hidden?openP("f"):closeP();
+$("#hBtn").onclick=()=>$("#hpanel").classList.contains("open")?closeP():openP("h");
+$("#scrim").onclick=closeP;$("#fpanel").addEventListener("click",e=>{if(e.target===e.currentTarget||e.target.closest("[data-close]"))closeP()});
+$("#hpanel").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeP()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#scrim").hidden)closeP()});
+addEventListener("resize",()=>{if(wide()&&$("#hpanel").classList.contains("open"))closeP()});
+
+/* location: zip code, city or "use my location"; looked up from a bundled list that loads only when needed */
+let PL=null;
+const norm=s=>s.toLowerCase().replace(/\./g,"").replace(/^(st|ste) /,"saint ").replace(/^ft /,"fort ").replace(/^mt /,"mount ").replace(/\s+/g," ").trim();
+async function places(){if(PL)return PL;const r=await fetch("data/places.txt");if(!r.ok)throw new Error("load");const t=await r.text();const Z=new Map(),C=[];let c=false;
+ for(const l of t.split("\n")){if(!l)continue;if(l[0]==="#"){if(l.startsWith("#cities"))c=true;continue}
+  if(c){const [n,st,a,b,k]=l.split("|");C.push({n,st,lat:a/100,lon:b/100,k:+k,key:norm(n)})}else{const [z,a,b]=l.split(" ");Z.set(z,[a/100,b/100])}}
+ return PL={Z,C}}
+const STN=new Set(["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR"]);
+async function lookup(q){q=q.trim();if(!q)return [];
+ const tk=Object.keys(TRACKS).find(t=>t.toLowerCase()===q.toLowerCase());if(tk)return [{label:tk,lat:TRACKS[tk][0],lon:TRACKS[tk][1]}];
+ const P=await places(),zm=q.match(/^\d{5}$/);
+ if(zm){const p=P.Z.get(q);return p?[{label:q,lat:p[0],lon:p[1]}]:[]}
+ let name=q,st="";const m=q.match(/^(.+?)[,\s]+([A-Za-z]{2})$/);if(m&&STN.has(m[2].toUpperCase())){name=m[1];st=m[2].toUpperCase()}
+ const k=norm(name);let L=P.C.filter(c=>c.key===k&&(!st||c.st===st));
+ if(!L.length)L=P.C.filter(c=>c.key.startsWith(k)&&(!st||c.st===st));
+ return L.sort((a,b)=>b.k-a.k).slice(0,6).map(c=>({label:`${c.n}, ${c.st}`,lat:c.lat,lon:c.lon}))}
+const setLoc=l=>{LOC=l;try{l?localStorage.setItem("sfc-loc",JSON.stringify(l)):localStorage.removeItem("sfc-loc")}catch(x){}drawLoc();render()};
+function drawLoc(){document.querySelectorAll("[data-loc]").forEach(b=>{const now=b.querySelector(".locnow");now.innerHTML=LOC?`From <b>${esc(LOC.label)}</b> <button class="tagclr" data-locclear>change</button>`:"Enter a zip code or city";
+ b.querySelector("form").hidden=!!LOC;b.querySelector(".locopts").innerHTML=""})}
+document.querySelectorAll("[data-loc]").forEach(b=>{b.innerHTML=`<div class="locnow"></div><form class="locform"><input type="text" inputmode="search" autocomplete="postal-code" placeholder="Zip or city, e.g. 74055" aria-label="Zip code or city"><button class="btn" type="submit">Set</button><button class="btn ghost" type="button" data-geo>Use my location</button></form><div class="locopts"></div>`;
+ b.querySelector("form").onsubmit=async e=>{e.preventDefault();const i=b.querySelector("input"),o=b.querySelector(".locopts");o.textContent="Looking up…";
+  try{const L=await lookup(i.value);if(!L.length){o.textContent="Couldn't find that. Try a 5-digit zip, or a city and state like Tulsa, OK.";return}
+   if(L.length===1){i.value="";setLoc(L[0]);return}
+   o.innerHTML=`<span class="hint2" style="width:100%">Which one?</span>`+L.map((l,j)=>`<button type="button" class="chip sm" data-pick="${j}">${esc(l.label)}</button>`).join("");
+   o.onclick=ev=>{const pb=ev.target.closest("[data-pick]");if(pb){i.value="";setLoc(L[+pb.dataset.pick])}}}
+  catch(err){o.textContent="Couldn't load the location list. Check your connection and try again."}};
+ b.addEventListener("click",e=>{if(e.target.closest("[data-locclear]")){LOC=null;try{localStorage.removeItem("sfc-loc")}catch(x){}drawLoc();render();const i=b.querySelector("input");i&&i.focus()}
+  if(e.target.closest("[data-geo]")){const o=b.querySelector(".locopts");if(!navigator.geolocation){o.textContent="This browser can't share your location.";return}o.textContent="Finding you…";
+   navigator.geolocation.getCurrentPosition(p=>setLoc({label:"your current location",lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)}),()=>{o.textContent="Location wasn't shared. Enter a zip code or city instead."},{timeout:10000,maximumAge:600000})}})});
+
+/* tags under the top bar show what's filtered; tags in the panel show what's highlighted */
+const sLabel=k=>k.includes("@")?k.replace("@"," · "):(LABEL[k]||k);
+function chrome(L){const ft=[...[...F.types].map(t=>[`t:${t}`,`All ${t}`]),...[...F.series].map(k=>[`s:${k}`,sLabel(k)]),...[...F.tracks].map(t=>[`r:${t}`,t])];
+ if(F.rad&&LOC)ft.push(["d:",`Within ${F.rad} mi of ${LOC.label}`]);if(F.star)ft.push(["m:","★ My events only"]);
+ if(F.q.trim())ft.push(["q:",`“${F.q.trim()}”`]);
+ $("#ftags").innerHTML=ft.length?`<span class="lbl">Showing only</span>`+ft.map(([k,l])=>`<button class="tag2" data-untag="${esc(k)}" title="Remove">${esc(l)}</button>`).join("")+`<button class="tagclr" data-untag="all">Clear all</button>`:"";
+ const ht=[...[...H.series].map(k=>[`s:${k}`,sLabel(k)]),...[...H.tracks].map(t=>[`r:${t}`,t])];if(H.star)ht.push(["m:","★ My events"]);if(H.near&&LOC)ht.push(["d:",`Within ${H.rad} mi`]);
+ $("#htags").innerHTML=ht.map(([k,l])=>`<button class="tag2" data-unhl="${esc(k)}" title="Stop highlighting">${esc(l)}</button>`).join("");
+ $("#hclear").hidden=!ht.length;
+ const fn=ft.length,hn=ht.length;$("#fN").textContent=fn||"";$("#hN").textContent=hn||"";$("#hBtn").classList.toggle("hl",hn>0);
+ $("#fdone").textContent=`Show ${L.length} event${L.length===1?"":"s"}`;
+ if(H.near&&!LOC)$("#htags").insertAdjacentHTML("beforeend",'<span class="hint2">Set your location below to highlight nearby events.</span>')}
+$("#ftags").onclick=e=>{const b=e.target.closest("[data-untag]");if(!b)return;const [k,...r]=b.dataset.untag.split(":"),v=r.join(":");
+ if(k==="all"){$("#reset").click();return}if(k==="t")F.types.delete(v);if(k==="s")F.series.delete(v);if(k==="r")F.tracks.delete(v);if(k==="d")F.rad=0;if(k==="m")F.star=false;if(k==="q"){F.q="";$("#q").value=""}syncChips();render()};
+$("#htags").onclick=e=>{const b=e.target.closest("[data-unhl]");if(!b)return;const [k,...r]=b.dataset.unhl.split(":"),v=r.join(":");
+ if(k==="s")H.series.delete(v);if(k==="r")H.tracks.delete(v);if(k==="m")H.star=false;if(k==="d")H.near=false;saveH();syncChips();render()};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)};
-$("#copy").onclick=async()=>{const L=picked(filtered()).slice(0,60);
+const doCopy=async()=>{const L=picked(filtered()).slice(0,60);
  const txt="SFC Garage | upcoming track events\n"+L.map(e=>`${fmtRange(e.s,e.e)} · ${label(e)} @ ${e.track}, ${e.st} (${e.type}${e.fmt?", "+e.fmt:""})`).join("\n")+"\n#SFCgarage #trackday #grassrootsmotorsport";
  try{await navigator.clipboard.writeText(txt);toast(`Copied ${L.length} events`)}catch(err){toast("Copy was blocked by this browser")}};
 
 const icsDate=x=>{const D=dt(x);return D.getUTCFullYear()+String(D.getUTCMonth()+1).padStart(2,"0")+String(D.getUTCDate()).padStart(2,"0")};
 const icsEsc=t=>String(t).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
-$("#ics").onclick=()=>{const L=stars.size?EV.filter(e=>stars.has(e.id)):picked(filtered());if(!L.length){toast("Nothing to save yet");return}
+const doIcs=()=>{const L=stars.size?EV.filter(e=>stars.has(e.id)):picked(filtered());if(!L.length){toast("Nothing to save yet");return}
  const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SFC Garage//Track Calendar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:SFC Garage track events"];
  L.forEach(e=>lines.push("BEGIN:VEVENT","UID:"+icsEsc(e.id).replace(/[^A-Za-z0-9|.-]/g,"-")+"@sfcgarage.com","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+icsDate(e.s),"DTEND;VALUE=DATE:"+icsDate(e.e+1),
@@ -391,16 +548,17 @@ const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function card(e){const d=dist(e),live=e.s<=TODAY;const hc=HLON()?(hit(e)?" hl":" dim"):"";return `<article class="ev${live?" live":""}${hc}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
  <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}${GUIDE[e.track]?` <a class="tg-link" href="${GUIDE[e.track]}">Track guide</a>`:""}</div>
- <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi from ${esc(F.home)}</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
+ <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi away</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
  <div class="acts"><a class="gcal" href="${gcal(e)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>
  <button class="star" data-star="${esc(e.id)}" aria-pressed="${stars.has(e.id)}" title="Save to my events" aria-label="Save to my events">${STAR}</button></div></article>`}
 
 const cards=a=>a.map(card).join("");
-const hlCount=L=>{const n=L.filter(hit).length;return ` · <b>${n}</b> highlighted${n?' <button class="chip" data-nexthl>Next highlighted ↓</button>':""}`};
+const hlCount=L=>{const n=L.filter(hit).length;return ` · <b>${n}</b> highlighted${n?' <button class="chip y" data-nexthl>Next highlighted ↓</button>':""}`};
+const acts='<button class="chip" data-copy title="Copy the events shown (or just the highlighted ones) as text for a post">Copy as post</button><button class="chip" data-ics title="Download your starred events, or the events shown, as a calendar file">Save to calendar</button>';
 function listView(L){if(!L.length)return empty();const g=new Map(),M0=monday(TODAY),M1=M0+7;
  L.forEach(e=>{const s=Math.max(e.s,M0),w=monday(s),D=dt(s);const k=w===M0?"w0":w===M1?"w1":"m"+D.getUTCFullYear()+"-"+String(D.getUTCMonth()).padStart(2,"0");if(!g.has(k))g.set(k,{s,a:[]});g.get(k).a.push(e)});
  let lastY=yearOf(TODAY);
- return `<div class="count">${L.length} upcoming events${HLON()?hlCount(L):""}${F.tracks.size?` at ${esc(F.tracks.size>3?F.tracks.size+" tracks":[...F.tracks].join(", "))} <button class="chip" data-cleartrack>Clear tracks ✕</button>`:""}</div>`+
+ return `<div class="count">${L.length} upcoming events${HLON()?hlCount(L):""} ${acts}</div>`+
  [...g].map(([k,{s,a}])=>{const D=dt(s),y=k[0]==="m"?D.getUTCFullYear():yearOf(s+6);const yh=y!==lastY&&k[0]==="m"?`<div class="yr cond">${y}</div>`:"";if(k[0]==="m")lastY=y;
   const lbl=k==="w0"?"This week":k==="w1"?"Next week":MONL[D.getUTCMonth()];
   return `${yh}<h2 class="wk cond" id="g-${k}">${lbl}<small>${a.length} event${a.length>1?"s":""}${HLON()?` · ${a.filter(hit).length} highlighted`:""}</small></h2>${cards(a)}`}).join("")}
@@ -417,11 +575,12 @@ function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(c
  <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(hit).length} highlighted`:""}</small></h2>${pick.length?cards(pick):'<p class="count">Nothing on the books.</p>'}`}
 
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.h=(o.h||0)+(isHL(e)?1:0);o.types[e.cv]=(o.types[e.cv]||0)+1});
- const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=homeT();
+ const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=LOC?[LOC.lat,LOC.lon]:null;
  const pins=[...arr].reverse().map(o=>{const dm=hlm&&!o.h,[x,y]=PROJ(o.t[1],o.t[0]),r=dm?4+Math.sqrt(o.n)*1.5:7+Math.sqrt(hlm?o.h:o.n)*3,top=Object.entries(o.types).sort((a,b)=>b[1]-a[1])[0][0];
   return `<g class="pin${F.tracks.has(o.name)?" on":""}${dm?" dim":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${hlm?`${o.h||0} of ${o.n}`:o.n} event${o.n>1?"s":""}${hlm?" highlighted":""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(${top})" fill-opacity=".9"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${hlm?o.h:o.n}</text></g>`}).join("");
- let ring="";if(h&&F.rad){const [x,y]=PROJ(h[1],h[0]);const [x2]=PROJ(h[1]+F.rad/(69*Math.cos(h[0]*Math.PI/180)),h[0]);ring=`<g class="home"><circle cx="${x}" cy="${y}" r="${Math.abs(x2-x).toFixed(0)}"/></g>`}
- return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks host your highlighted series; the number on each dot counts highlighted events, and grey dots are tracks with none.`:" Bigger dot, busier track; colour shows the most common event type."} Tap a track to see its dates.</div>
+ let ring="";const rg=(rad,c)=>{const [x,y]=PROJ(h[1],h[0]);const [x2]=PROJ(h[1]+rad/(69*Math.cos(h[0]*Math.PI/180)),h[0]);return `<g class="home${c}"><circle cx="${x}" cy="${y}" r="${Math.abs(x2-x).toFixed(0)}"/></g>`};
+ if(h&&F.rad)ring+=rg(F.rad,"");if(h&&H.near)ring+=rg(H.rad," hlr");
+ return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks have highlighted events; the number on each dot counts them, and grey dots are tracks with none.`:" Bigger dot, busier track; colour shows the most common event type."} Tap a track to see its dates.</div>
  <div class="mapwrap"><div class="map" id="map"><svg viewBox="0 0 975 610" role="img" aria-label="Map of tracks"><path class="land" d="${LAND}"/><path class="borders" d="${BORDERS}"/>${ring}${pins}</svg><div class="tip" id="tip"></div></div>
  <div class="tlist">${arr.map(o=>`<button data-track="${esc(o.name)}"${hlm&&!o.h?' class="dim"':""}><span><b>${esc(o.name)}</b> <small>${o.t[2]}${h?" · "+Math.round(miles(h[0],h[1],o.t[0],o.t[1])).toLocaleString()+" mi":""}</small></span><span>${hlm?`${o.h||0}/${o.n}`:o.n}</span></button>`).join("")||'<p class="empty">No tracks match.</p>'}</div></div>`}
 
@@ -443,20 +602,21 @@ function header(L){const tr=new Set(L.map(e=>e.track)).size,se=new Set(L.map(e=>
   (nx?`<span class="pill dark">Next up</span><span>${fmtRange(nx.s,nx.e)} · ${esc(label(nx))} at ${esc(nx.track)}, ${esc(nx.st)}</span>`:"")+(stars.size?`<span>${stars.size} saved</span>`:"")}
 
 let view="list";
-function render(){const L=filtered().sort((a,b)=>a.s-b.s||a.fam.localeCompare(b.fam)||a.series.localeCompare(b.series));header(L);strip(L);
+function render(){const L=filtered().sort((a,b)=>a.s-b.s||a.fam.localeCompare(b.fam)||a.series.localeCompare(b.series));header(L);strip(L);chrome(L);
  document.querySelectorAll(".tabs a").forEach(a=>a.dataset.v===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  $("#view").innerHTML=view==="calendar"?calView(L):view==="map"?mapView(L):listView(L)}
 function route(){const h=location.hash.slice(1);view=["calendar","map"].includes(h)?h:"list";render()}
 addEventListener("hashchange",route);
 
-$("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-track],[data-m],[data-day],[data-reset],[data-cleartrack],[data-nexthl]");if(!t||t.disabled)return;
+$("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-track],[data-m],[data-day],[data-reset],[data-nexthl],[data-copy],[data-ics]");if(!t||t.disabled)return;
+ if(t.dataset.copy!=null){doCopy();return}if(t.dataset.ics!=null){doIcs();return}
  if(t.dataset.nexthl!=null){const all=[...document.querySelectorAll("article.ev.hl")];const el=all.find(a=>a.getBoundingClientRect().top>innerHeight*.35)||all[0];if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.animate([{outlineColor:"var(--y)",outline:"4px solid var(--y)"},{outline:"4px solid transparent"}],{duration:1200})}return}
- if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));header(filtered());if(F.star)render();return}
+ if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));syncChips();if(F.star||H.star)render();else header(filtered());return}
  if(t.dataset.track!=null){const tr=t.dataset.track;if(F.tracks.size===1&&F.tracks.has(tr)&&view==="list")F.tracks.clear();else F.tracks=new Set([tr]);syncChips();if(view!=="list"){location.hash="list"}else render();scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.m){calM+=+t.dataset.m;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}selDay=null;render();return}
  if(t.dataset.day!=null){const d=+t.dataset.day;selDay=selDay===d?null:d;render();return}
  if(t.dataset.reset!=null){$("#reset").click();return}
- if(t.dataset.cleartrack!=null){F.tracks.clear();syncChips();render()}});
+ });
 $("#view").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".pin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 $("#view").addEventListener("mousemove",e=>{const p=e.target.closest(".pin"),tip=$("#tip");if(!tip)return;if(!p){tip.style.display="none";return}
  const r=$("#map").getBoundingClientRect();tip.textContent=p.dataset.tip;tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.style.display="block"});
@@ -465,8 +625,10 @@ $("#ssvg").addEventListener("click",e=>{const r=e.target.closest("[data-wk]");if
 function jump(k){const all=[...document.querySelectorAll("article.ev[data-sd]")];const i=all.findIndex(a=>+a.dataset.sd>=k);let el=i<0?null:all[i];if(el){const p=el.previousElementSibling;if(p&&p.matches("h2.wk"))el=p}if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else toast("No events that week")}
 $("#ftnote").textContent=`${EV.length} upcoming events across ${new Set(EV.map(e=>e.series)).size} series and ${new Set(EV.map(e=>e.track)).size} tracks. Schedules last checked ${UPDATED}. Past events drop off automatically.`;
 $("#upd").textContent=`Rolling 12 months · updated ${UPDATED}`;
-try{setPM(localStorage.getItem("sfc-pickmode")==="hl")}catch(e){}
-try{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h]){F.home=h;$("#home").value=h}}catch(e){}
+try{const l=JSON.parse(localStorage.getItem("sfc-loc")||"null");if(l&&isFinite(l.lat)&&isFinite(l.lon))LOC={label:String(l.label),lat:+l.lat,lon:+l.lon};
+ else{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h])LOC={label:h,lat:TRACKS[h][0],lon:TRACKS[h][1]}}}catch(e){}
+try{const h=JSON.parse(localStorage.getItem("sfc-hl")||"null");if(h){(h.series||[]).forEach(k=>H.series.add(String(k)));(h.tracks||[]).forEach(k=>TRACKS[k]&&H.tracks.add(k));H.star=!!h.star;H.near=!!h.near;if([100,250,400,600,900].includes(h.rad))H.rad=h.rad}}catch(e){}
+drawLoc();syncChips();
 const ro=new ResizeObserver(()=>strip(filtered()));ro.observe($("#strip"));
 route();
 }
