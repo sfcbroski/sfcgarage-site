@@ -24,7 +24,7 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 /* big screens: use the whole width, and let the event list flow into columns */
 .cards{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px;align-items:start}
-@media(min-width:1600px){.wrap{max-width:none}.layout{grid-template-columns:360px minmax(0,1fr)}.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,600px),1fr))}}
+@media(min-width:1600px){.wrap{max-width:none}.layout{grid-template-columns:360px minmax(0,1fr)}}
 /* hero */
 .hero{background:var(--y);color:var(--yi);padding:clamp(20px,3vw,40px) max(4vw,16px) clamp(18px,2.4vw,30px)}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
@@ -123,6 +123,10 @@ main{padding:18px max(4vw,16px) 40px}
 .pin text{font:700 12px "Barlow Condensed";fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.5px}
 .pin.on .rim{stroke:var(--ink);stroke-width:3}
 .pin.hlp .rim{stroke:var(--y);stroke-width:3.5}
+.pin.sel .rim{stroke:var(--ink);stroke-width:4}
+.pin.sel{filter:drop-shadow(0 0 6px rgba(0,0,0,.45))}
+.tlist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tlist button[aria-pressed=true] small{color:inherit;opacity:.8}
+#trackev{margin-top:18px;scroll-margin-top:12px}
 .home circle{fill:none;stroke:var(--ink);stroke-dasharray:6 5;stroke-width:1.5}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);display:none}
 .tlist{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -234,6 +238,12 @@ footer p{margin:6px 0;max-width:60ch}
  #hpanel .phead .x{display:block}
 }
 @media(min-width:1100px){#hBtn{display:none}}
+@media(min-width:1800px){
+ .layout{grid-template-columns:340px 340px minmax(0,1fr)}
+ #fBtn{display:none}
+ #fpanel,#fpanel:not(.open){display:flex;position:sticky;top:12px;right:auto;width:auto;max-height:calc(100vh - 24px);box-shadow:none;z-index:auto;padding-bottom:12px}
+ #fpanel .phead .x,#fpanel .pfoot{display:none}
+}
 @media(max-width:600px){
  .rail .row:first-child{gap:6px}
  .search{flex:1 1 0;order:0}
@@ -431,6 +441,10 @@ document.querySelectorAll(".pane").forEach(p=>{const k=p.dataset.k,S=PANE[k];
    d.querySelectorAll(".sub,.hint").forEach(x=>x.hidden=!!q);d.hidden=!!q&&!any;d.open=!!q&&any})}});
 $("#q").oninput=e=>{F.q=e.target.value;render()};
 
+const fp=$("#fpanel");$(".layout").prepend(fp);
+const dockQ=matchMedia("(min-width:1800px)");
+const dockF=()=>{if(dockQ.matches){fp.setAttribute("role","region");fp.removeAttribute("aria-modal");if(fp.classList.contains("open"))closeP()}else{fp.setAttribute("role","dialog");fp.setAttribute("aria-modal","true")}};
+dockQ.addEventListener?dockQ.addEventListener("change",dockF):dockQ.addListener(dockF);
 /* Filters drops down from its button (a sheet on phones); Highlight sits left of the list on wide screens and slides up on phones */
 let opener=null;
 const wide=()=>matchMedia("(min-width:1100px)").matches;
@@ -443,6 +457,7 @@ $("#fBtn").onclick=()=>$("#fpanel").classList.contains("open")?closeP():openP("f
 $("#hBtn").onclick=()=>$("#hpanel").classList.contains("open")?closeP():openP("h");
 $("#scrim").onclick=closeP;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#scrim").hidden)closeP()});
+dockF();
 addEventListener("resize",()=>{if($("#fpanel").classList.contains("open")||(wide()&&$("#hpanel").classList.contains("open")))closeP()});
 
 /* location: zip code, city or "use my location"; looked up from a bundled list that loads only when needed */
@@ -539,18 +554,22 @@ function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(c
  return `<div class="calhead"><button class="btn ghost" data-m="-1" ${canPrev?"":"disabled"} aria-label="Previous month">‹<span> ${MON[pm]}</span></button><h2 class="cond">${MONL[calM]} ${calY}</h2><button class="btn ghost" data-m="1" ${canNext?"":"disabled"} aria-label="Next month"><span>${MON[nm]} </span>›</button></div>
  <div class="grid">${cells}</div><h2 class="wk cond">${selDay!=null?fmtRange(selDay,selDay)+` <button class="chip" data-day="${selDay}">Whole month</button>`:MONL[calM]}<small>${pick.length} events${HLON()?` · ${pick.filter(hit).length} highlighted`:""}</small></h2>${pick.length?`<div class="cards">${cards(pick)}</div>`:'<p class="count">Nothing on the books.</p>'}`}
 
+let selTrack=null;
 function mapView(L){const by=new Map();L.forEach(e=>{if(!by.has(e.track))by.set(e.track,{name:e.track,t:TRACKS[e.track],n:0,types:{}});const o=by.get(e.track);o.n++;o.h=(o.h||0)+(isHL(e)?1:0);o.types[e.cv]=(o.types[e.cv]||0)+1});
  const hlm=HLON(),arr=[...by.values()].sort((a,b)=>hlm&&(b.h||0)!==(a.h||0)?(b.h||0)-(a.h||0):b.n-a.n),h=LOC?[LOC.lat,LOC.lon]:null;
  const pie=(x,y,r,ty)=>{const ent=TYPES.map(([,c])=>[c,ty[c]||0]).filter(v=>v[1]),tot=ent.reduce((a,v)=>a+v[1],0),f=n=>n.toFixed(1);
   if(ent.length===1)return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="var(${ent[0][0]})"/>`;
   let a0=-Math.PI/2,out="";ent.forEach(([c,n])=>{const a1=a0+n/tot*2*Math.PI;out+=`<path d="M${f(x)},${f(y)}L${f(x+r*Math.cos(a0))},${f(y+r*Math.sin(a0))}A${f(r)},${f(r)} 0 ${a1-a0>Math.PI?1:0} 1 ${f(x+r*Math.cos(a1))},${f(y+r*Math.sin(a1))}Z" fill="var(${c})"/>`;a0=a1});return out};
  const pins=[...arr].reverse().map(o=>{const dm=hlm&&!o.h,[x,y]=PROJ(o.t[1],o.t[0]),r=7+Math.sqrt(o.n)*3,mix=TYPES.filter(([,c])=>o.types[c]).map(([t,c])=>`${o.types[c]} ${t}`).join(", ");
-  return `<g class="pin${F.tracks.has(o.name)?" on":""}${dm?" dim":""}${hlm&&o.h?" hlp":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${mix}${hlm?` (${o.h||0} highlighted)`:""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events: ${mix}">${pie(x,y,r,o.types)}<circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${o.n}</text></g>`}).join("");
+  return `<g class="pin${F.tracks.has(o.name)?" on":""}${o.name===selTrack?" sel":""}${dm?" dim":""}${hlm&&o.h?" hlp":""}" data-track="${esc(o.name)}" data-tip="${esc(o.name)}, ${o.t[2]}: ${mix}${hlm?` (${o.h||0} highlighted)`:""}" tabindex="0" role="button" aria-label="${esc(o.name)}, ${o.n} events: ${mix}">${pie(x,y,r,o.types)}<circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${o.n}</text></g>`}).join("");
  let ring="";const rg=(rad,c)=>{const [x,y]=PROJ(h[1],h[0]);const [x2]=PROJ(h[1]+rad/(69*Math.cos(h[0]*Math.PI/180)),h[0]);return `<g class="home${c}"><circle cx="${x}" cy="${y}" r="${Math.abs(x2-x).toFixed(0)}"/></g>`};
  if(h&&F.near)ring+=rg(F.rad,"");if(h&&H.near)ring+=rg(H.rad," hlr");
- return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks have highlighted events (yellow ring); grey dots have none.`:" Bigger dot, busier track; each dot is split by event type."} Tap a track to see its dates.</div>
+ return `<div class="count">${L.length} upcoming events at ${arr.length} tracks.${hlm?` <b>${arr.filter(o=>o.h).length}</b> tracks have highlighted events (yellow ring); grey dots have none.`:" Bigger dot, busier track; each dot is split by event type."} Tap a track to see its events below the map.</div>
  <div class="mapwrap"><div class="map" id="map"><svg viewBox="0 0 975 610" role="img" aria-label="Map of tracks"><path class="land" d="${LAND}"/><path class="borders" d="${BORDERS}"/>${ring}${pins}</svg><div class="tip" id="tip"></div></div>
- <div class="tlist">${arr.map(o=>`<button data-track="${esc(o.name)}"${hlm&&!o.h?' class="dim"':""}><span><b>${esc(o.name)}</b> <small>${o.t[2]}${h?" · "+Math.round(miles(h[0],h[1],o.t[0],o.t[1])).toLocaleString()+" mi":""}</small></span><span>${hlm?`${o.h||0}/${o.n}`:o.n}</span></button>`).join("")||'<p class="empty">No tracks match.</p>'}</div></div>`}
+ <div class="tlist">${arr.map(o=>`<button data-track="${esc(o.name)}" aria-pressed="${o.name===selTrack}"${hlm&&!o.h?' class="dim"':""}><span><b>${esc(o.name)}</b> <small>${o.t[2]}${h?" · "+Math.round(miles(h[0],h[1],o.t[0],o.t[1])).toLocaleString()+" mi":""}</small></span><span>${hlm?`${o.h||0}/${o.n}`:o.n}</span></button>`).join("")||'<p class="empty">No tracks match.</p>'}</div></div>${trackEvents(L)}`}
+function trackEvents(L){if(!selTrack)return "";const a=L.filter(e=>e.track===selTrack),t=TRACKS[selTrack];
+ return `<section id="trackev"><h2 class="wk cond">${esc(selTrack)}${t?`, ${t[2]}`:""}<small>${a.length} upcoming event${a.length===1?"":"s"}${HLON()?` · ${a.filter(hit).length} highlighted`:""}</small> <button class="chip" data-unsel>Close ✕</button> <button class="chip" data-only="${esc(selTrack)}">Show only this track in the list</button></h2>
+ ${a.length?`<div class="cards">${cards(a)}</div>`:'<p class="empty">No upcoming events here match your filters.</p>'}</section>`}
 
 function strip(L){const s=$("#ssvg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const base=monday(TODAY),wk=[];
  for(let i=0;i<52;i++)wk.push({k:base+i*7,c:{}});const hlm=HLON();L.forEach(e=>{const i=Math.floor((monday(Math.max(e.s,base))-base)/7),k=hlm&&!hit(e)?"--dimbar":e.cv;if(wk[i]){wk[i].c[k]=(wk[i].c[k]||0)+1;if(hlm&&k!=="--dimbar")wk[i].h=(wk[i].h||0)+1}});
@@ -576,7 +595,11 @@ function render(){const L=filtered().sort((a,b)=>a.s-b.s||a.fam.localeCompare(b.
 function route(){const h=location.hash.slice(1);view=["calendar","map"].includes(h)?h:"list";render()}
 addEventListener("hashchange",route);
 
-$("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-track],[data-m],[data-day],[data-reset],[data-nexthl],[data-copy],[data-ics]");if(!t||t.disabled)return;
+$("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-track],[data-m],[data-day],[data-reset],[data-nexthl],[data-copy],[data-ics],[data-unsel],[data-only]");if(!t||t.disabled)return;
+ if(view==="map"&&t.dataset.track!=null&&t.closest(".mapwrap")){selTrack=selTrack===t.dataset.track?null:t.dataset.track;render();
+  if(selTrack){const el=$("#trackev");el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}return}
+ if(t.dataset.unsel!=null){selTrack=null;render();return}
+ if(t.dataset.only!=null){F.tracks=new Set([t.dataset.only]);selTrack=null;syncChips();location.hash="list";scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.copy!=null){doCopy();return}if(t.dataset.ics!=null){doIcs();return}
  if(t.dataset.nexthl!=null){const all=[...document.querySelectorAll("article.ev.hl")];const el=all.find(a=>a.getBoundingClientRect().top>innerHeight*.35)||all[0];if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.animate([{outlineColor:"var(--y)",outline:"4px solid var(--y)"},{outline:"4px solid transparent"}],{duration:1200})}return}
  if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));syncChips();if(F.star||H.star)render();else header(filtered());return}
