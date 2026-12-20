@@ -376,6 +376,7 @@ const GUIDE={"Hallett": "tracks/hallett-ccw.html"};
 const F={q:"",types:new Set(),series:new Set(),tracks:new Set(),near:false,rad:250,star:false};
 const H={types:new Set(),series:new Set(),tracks:new Set(),star:false,near:false,rad:250};
 let LOC=null;
+let ALW=false; /* starred events always shown and never faded, whatever the filters and highlights say */
 const monday=d=>d-((dt(d).getUTCDay()+6)%7);
 const firstMonth=Date.UTC(dt(TODAY).getUTCFullYear(),dt(TODAY).getUTCMonth(),1)/MS;
 const lastEvent=Math.max(TODAY,...EV.map(e=>e.e));
@@ -388,10 +389,11 @@ function seriesHit(e,S=F.series){const o=orgOf(e.series);if(!o)return S.has(e.se
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
  return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
 /* highlight: an event stands out when it matches any highlight pick */
-const hit=e=>H.types.has(e.type)||(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
+const hit=e=>(ALW&&stars.has(e.id))||H.types.has(e.type)||(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
 const HLON=()=>H.types.size>0||H.series.size>0||H.tracks.size>0||H.star||(H.near&&!!LOC),isHL=e=>HLON()&&hit(e);
 const picked=L=>HLON()?L.filter(hit):L;
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
+ if(ALW&&stars.has(e.id))return true;
  if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
  if(F.star&&!stars.has(e.id))return false;
@@ -429,7 +431,8 @@ const PANE={f:F,h:H};
 /* both panes are built from the same parts so they look and work the same */
 const paneBody=k=>{const f=k==="f";
  return `<section class="psec"><h3>${f?"Distance":"Near me"}</h3><div class="locbox" data-loc="${k}"></div><label class="tgl"><input type="checkbox" data-near> ${f?"Only events within":"Events within"} <input class="mi" type="number" data-rad min="1" max="3000" step="1" inputmode="numeric" aria-label="Miles away"> miles</label></section>
- <section class="psec"><label class="tgl"><input type="checkbox" data-star> ${f?"Only my starred events ★":"★ My starred events"} <span class="hint2" data-starn></span></label></section>
+ <section class="psec"><label class="tgl"><input type="checkbox" data-star> ${f?"Only my starred events ★":"★ My starred events"} <span class="hint2" data-starn></span></label>
+ <label class="tgl"><input type="checkbox" data-always> Always show my starred events</label><p class="hint2">Starred events stay in view and stand out, whatever else is set.</p></section>
  <section class="psec"><input class="find" data-find type="search" placeholder="Find a series or track" aria-label="Find a series or track">
  <h3>Series</h3>${TYPES.map(([t,c])=>`<details class="hg" style="--c:var(${c})"><summary><span><b>${t}</b><small class="gsub">${tcnt[t]||0} events · ${TYPEDESC[t]}</small></span><em data-sum></em></summary><div class="chips2"><button class="chip sm all" data-${k}t="${t}" aria-pressed="false" title="Every ${t} event">All ${t}<small>${tcnt[t]||0}</small></button>${typeBody(t,k+"s")}</div></details>`).join("")}
  <h3>Tracks</h3>${REGT.filter(x=>x[1].length).map(([r,l])=>`<details class="hg trk"><summary><span><b>${esc(r)}</b><small class="gsub">${l.length} tracks · ${l.reduce((a,t)=>a+trcnt[t],0)} events</small></span><em data-sum></em></summary><div class="chips2"><button class="chip sm all" data-${k}rg="${esc(r)}" aria-pressed="false" title="Every track in ${esc(r)}">All ${esc(r)}</button>${l.map(t=>tchip(t,k+"tr")).join("")}</div></details>`).join("")}</section>`};
@@ -443,7 +446,7 @@ const syncChips=()=>document.querySelectorAll(".pane").forEach(p=>{const k=p.dat
  p.querySelectorAll(`[data-${k}rg]`).forEach(b=>{const l=REGT.find(x=>x[0]===b.dataset[k+"rg"])[1];b.setAttribute("aria-pressed",l.length>0&&l.every(t=>S.tracks.has(t)))});
  p.querySelectorAll("[data-sum]").forEach(x=>{const d=x.closest("details"),all=d.querySelector('.chip.all[aria-pressed="true"]'),n=d.querySelectorAll('.chip[aria-pressed="true"]:not(.all)').length;x.textContent=all?"All":n?n+" picked":""});
  p.querySelector("[data-near]").checked=S.near;const ri=p.querySelector("[data-rad]");if(document.activeElement!==ri)ri.value=S.rad;
- p.querySelector("[data-star]").checked=S.star;p.querySelector("[data-starn]").textContent=stars.size?`(${stars.size} starred)`:"(none starred yet)"});
+ p.querySelector("[data-star]").checked=S.star;p.querySelector("[data-always]").checked=ALW;p.querySelector("[data-starn]").textContent=stars.size?`(${stars.size} starred)`:"(none starred yet)"});
 const saveH=()=>{try{localStorage.setItem("sfc-hl",JSON.stringify({types:[...H.types],series:[...H.series],tracks:[...H.tracks],star:H.star,near:H.near,rad:H.rad}))}catch(x){}};
 const tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);
 const resetF=()=>{Object.assign(F,{q:"",near:false,star:false});F.types.clear();F.series.clear();F.tracks.clear();$("#q").value="";syncChips();render()};
@@ -459,6 +462,7 @@ document.querySelectorAll(".pane").forEach(p=>{const k=p.dataset.k,S=PANE[k];
  p.querySelector("[data-rad]").oninput=e=>{const v=Math.round(+e.target.value);if(!(v>0))return;S.rad=Math.min(v,3000);S.near=true;clearTimeout(radT);radT=setTimeout(()=>changed(k),300)};
  p.querySelector("[data-rad]").onblur=()=>syncChips();
  p.querySelector("[data-star]").onchange=e=>{S.star=e.target.checked;changed(k)};
+ p.querySelector("[data-always]").onchange=e=>{ALW=e.target.checked;try{localStorage.setItem("sfc-staralways",ALW?"1":"0")}catch(x){}syncChips();render()};
  p.querySelector("[data-find]").oninput=e=>{const q=e.target.value.trim().toLowerCase();
   p.querySelectorAll(".hg").forEach(d=>{let any=false;d.querySelectorAll(".chip").forEach(c=>{const m=!q||(c.textContent+" "+c.title).toLowerCase().includes(q);c.hidden=!m;if(m)any=true});
    d.querySelectorAll(".sub,.hint").forEach(x=>x.hidden=!!q);d.hidden=!!q&&!any;d.open=!!q&&any})}});
@@ -517,7 +521,7 @@ document.querySelectorAll("[data-loc]").forEach(b=>{b.innerHTML=`<div class="loc
 const sLabel=k=>k.includes("@")?k.replace("@"," · "):(LABEL[k]||k);
 function chrome(L){const ft=[...[...F.types].map(t=>[`t:${t}`,`All ${t}`]),...[...F.series].map(k=>[`s:${k}`,sLabel(k)]),...[...F.tracks].map(t=>[`r:${t}`,t])];
  if(F.near&&LOC)ft.push(["d:",`Within ${F.rad} mi of ${LOC.label}`]);if(F.star)ft.push(["m:","★ My events only"]);
- if(F.q.trim())ft.push(["q:",`“${F.q.trim()}”`]);
+ if(ALW&&stars.size)ft.push(["a:","★ Starred events always shown"]);if(F.q.trim())ft.push(["q:",`“${F.q.trim()}”`]);
  $("#ftags").innerHTML=ft.length?`<span class="lbl">Showing only</span>`+ft.map(([k,l])=>`<button class="tag2" data-untag="${esc(k)}" title="Remove">${esc(l)}</button>`).join("")+`<button class="tagclr" data-untag="all">Clear all</button>`:"";
  const ht=[...[...H.types].map(t=>[`t:${t}`,`All ${t}`]),...[...H.series].map(k=>[`s:${k}`,sLabel(k)]),...[...H.tracks].map(t=>[`r:${t}`,t])];if(H.star)ht.push(["m:","★ My events"]);if(H.near&&LOC)ht.push(["d:",`Within ${H.rad} mi`]);
  $("#hpanel [data-tags]").innerHTML=ht.map(([k,l])=>`<button class="tag2" data-unhl="${esc(k)}" title="Stop highlighting">${esc(l)}</button>`).join("");
@@ -526,7 +530,7 @@ function chrome(L){const ft=[...[...F.types].map(t=>[`t:${t}`,`All ${t}`]),...[.
  $("#fdone").textContent=`Show ${L.length} event${L.length===1?"":"s"}`;
  if(H.near&&!LOC)$("#hpanel [data-tags]").insertAdjacentHTML("beforeend",'<span class="hint2">Set your location below to highlight nearby events.</span>')}
 $("#ftags").onclick=e=>{const b=e.target.closest("[data-untag]");if(!b)return;const [k,...r]=b.dataset.untag.split(":"),v=r.join(":");
- if(k==="all"){resetF();return}if(k==="t")F.types.delete(v);if(k==="s")F.series.delete(v);if(k==="r")F.tracks.delete(v);if(k==="d")F.near=false;if(k==="m")F.star=false;if(k==="q"){F.q="";$("#q").value=""}syncChips();render()};
+ if(k==="all"){resetF();return}if(k==="t")F.types.delete(v);if(k==="s")F.series.delete(v);if(k==="r")F.tracks.delete(v);if(k==="d")F.near=false;if(k==="a"){ALW=false;try{localStorage.setItem("sfc-staralways","0")}catch(x){}}if(k==="m")F.star=false;if(k==="q"){F.q="";$("#q").value=""}syncChips();render()};
 $("#hpanel [data-tags]").onclick=e=>{const b=e.target.closest("[data-unhl]");if(!b)return;const [k,...r]=b.dataset.unhl.split(":"),v=r.join(":");
  if(k==="t")H.types.delete(v);if(k==="s")H.series.delete(v);if(k==="r")H.tracks.delete(v);if(k==="m")H.star=false;if(k==="d")H.near=false;saveH();syncChips();render()};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)};
@@ -625,7 +629,7 @@ $("#view").addEventListener("click",e=>{const t=e.target.closest("[data-star],[d
  if(t.dataset.only!=null){F.tracks=new Set([t.dataset.only]);selTrack=null;syncChips();location.hash="list";scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.copy!=null){doCopy();return}if(t.dataset.ics!=null){doIcs();return}
  if(t.dataset.nexthl!=null){const all=[...document.querySelectorAll("article.ev.hl")];const el=all.find(a=>a.getBoundingClientRect().top>innerHeight*.35)||all[0];if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.animate([{outlineColor:"var(--y)",outline:"4px solid var(--y)"},{outline:"4px solid transparent"}],{duration:1200})}return}
- if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));syncChips();if(F.star||H.star)render();else header(filtered());return}
+ if(t.dataset.star!=null){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute("aria-pressed",stars.has(id));syncChips();if(F.star||H.star||ALW)render();else header(filtered());return}
  if(t.dataset.track!=null){const tr=t.dataset.track;if(F.tracks.size===1&&F.tracks.has(tr)&&view==="list")F.tracks.clear();else F.tracks=new Set([tr]);syncChips();if(view!=="list"){location.hash="list"}else render();scrollTo({top:$(".rail").offsetTop,behavior:"smooth"});return}
  if(t.dataset.m){calM+=+t.dataset.m;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}selDay=null;render();return}
  if(t.dataset.day!=null){const d=+t.dataset.day;selDay=selDay===d?null:d;render();return}
@@ -642,6 +646,7 @@ $("#upd").textContent=`Rolling 12 months · updated ${UPDATED}`;
 try{const l=JSON.parse(localStorage.getItem("sfc-loc")||"null");if(l&&isFinite(l.lat)&&isFinite(l.lon))LOC={label:String(l.label),lat:+l.lat,lon:+l.lon};
  else{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h])LOC={label:h,lat:TRACKS[h][0],lon:TRACKS[h][1]}}}catch(e){}
 try{const h=JSON.parse(localStorage.getItem("sfc-hl")||"null");if(h){(h.types||[]).forEach(t=>TYPES.some(x=>x[0]===t)&&H.types.add(t));(h.series||[]).forEach(k=>H.series.add(String(k)));(h.tracks||[]).forEach(k=>TRACKS[k]&&H.tracks.add(k));H.star=!!h.star;H.near=!!h.near;if(h.rad>0&&h.rad<=3000)H.rad=Math.round(h.rad)}}catch(e){}
+try{ALW=localStorage.getItem("sfc-staralways")==="1"}catch(e){}
 drawLoc();syncChips();
 const ro=new ResizeObserver(()=>strip(filtered()));ro.observe($("#strip"));
 route();
