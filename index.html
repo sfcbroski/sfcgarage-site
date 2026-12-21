@@ -120,11 +120,11 @@ try{
  const COL={Enduro:'#1f6fd1',HST:'#0f9d8a',Pro:'#8b3fd6',Sprint:'#e0301e','Sprint+Enduro':'#ef8a00'};
  const fam={};S.FAM.forEach(([f,l])=>l.forEach(s=>fam[s]=f));const pro=new Set(['IMSA','SRO America']);
  const rng=(a,b)=>{const A=dt(a),B=dt(b),ma=MON[A.getUTCMonth()],mb=MON[B.getUTCMonth()];return a===b?ma+' '+A.getUTCDate():ma===mb?ma+' '+A.getUTCDate()+'–'+B.getUTCDate():ma+' '+A.getUTCDate()+'–'+mb+' '+B.getUTCDate()};
- const ev=S.DATA.trim().split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const p=l.split('|');return {s:dn(p[0]),e:dn(p[1]),series:p[2],track:p[3],type:p[4],fmt:p[5]}}).filter(e=>e.e>=TODAY).sort((a,b)=>a.s-b.s).slice(0,6);
+ const ev=S.DATA.trim().split('\n').filter(l=>l&&l[0]!=='#').map(l=>{const p=l.split('|');return {s:dn(p[0]),e:dn(p[1]),series:p[2].split('+')[0],seriesL:p[2].split('+').join(' + '),track:p[3],type:p[4].split('+')[0],typeL:p[4].split('+').join(' + '),fmt:p[5]}}).filter(e=>e.e>=TODAY).sort((a,b)=>a.s-b.s).slice(0,6);
  box.replaceChildren(...ev.map(e=>{const a=document.createElement('a');a.className='up-card';a.href='calendar.html';a.style.setProperty('--c',COL[e.type]||'#141414');a.style.textDecoration='none';
   const d=document.createElement('div');d.className='d';d.textContent=(e.s<=TODAY?'Now · ':'')+rng(e.s,e.e);
-  const w=document.createElement('div');w.className='w';w.textContent=(pro.has(fam[e.series])?fam[e.series]+' · ':'')+e.series+' at '+e.track;
-  const m=document.createElement('div');m.className='m';m.textContent=e.type+(e.fmt?' · '+e.fmt:'');a.append(d,w,m);return a}));
+  const w=document.createElement('div');w.className='w';w.textContent=(pro.has(fam[e.series])?fam[e.series]+' · ':'')+e.seriesL+' at '+e.track;
+  const m=document.createElement('div');m.className='m';m.textContent=e.typeL+(e.fmt?' · '+e.fmt:'');a.append(d,w,m);return a}));
  if(!ev.length)box.textContent='Nothing scheduled right now. Check back soon.';
 }catch(err){box.innerHTML='<p><a href="calendar.html">See the track calendar</a></p>'}
 }

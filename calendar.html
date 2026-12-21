@@ -357,10 +357,15 @@ const MS=864e5,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct",
 const dn=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/MS};
 const dt=d=>new Date(d*MS);
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/MS;
-const ALL=DATA.trim().split("\n").filter(l=>l&&l[0]!=="#").map((l,i)=>{const [s,e,series,track,type,fmt,note,region]=l.split("|");const t=TRACKS[track]||[0,0,""];
- return {id:s+"|"+series+"|"+track,s:dn(s),e:dn(e),series,fam:FAMOF[series]||"",track,st:t[2],lat:t[0],lon:t[1],type,cv:(TYPES.find(x=>x[0]===type)||TYPES[0])[1],fmt:fmt||"",note:note||"",region:region||""}});
+/* a line can list several series ("SCCA Majors+SCCA Regional") and types ("Sprint+HST"); the first is the main one.
+   region: one value for every series, or one per series separated by ";" (each may hold "A/B" crossovers) */
+const ALL=DATA.trim().split("\n").filter(l=>l&&l[0]!=="#").map((l,i)=>{const [s,e,sl,track,tl,fmt,note,region]=l.split("|");const t=TRACKS[track]||[0,0,""];
+ const sers=sl.split("+"),types=tl.split("+"),series=sers[0],type=types[0],rs=(region||"").split(";"),rg=sers.map((x,j)=>{const r=rs.length>1?(rs[j]||""):rs[0];return r?r.split("/"):[]});
+ const rdisp=sers.map((x,j)=>rg[j].join(" + ")).filter((r,j,a)=>r&&a.indexOf(r)===j).join(" · ");
+ return {id:s+"|"+series+"|"+track,s:dn(s),e:dn(e),series,sers,seriesL:sers.join(" + "),fam:FAMOF[series]||"",track,st:t[2],lat:t[0],lon:t[1],type,types,typeL:types.join(" + "),cv:(TYPES.find(x=>x[0]===type)||TYPES[0])[1],fmt:fmt||"",note:note||"",region:rdisp,rg}});
 const EV=ALL.filter(e=>e.e>=TODAY);
-const label=e=>(PROFAM.has(e.fam)?e.fam+" · ":"")+e.series;
+const label=e=>(PROFAM.has(e.fam)?e.fam+" · ":"")+e.seriesL;
+const fullL=e=>e.sers.map(x=>FULL[x]||x).join(" + ");
 const fmtRange=(a,b)=>{const A=dt(a),B=dt(b),ma=MON[A.getUTCMonth()],mb=MON[B.getUTCMonth()],ya=A.getUTCFullYear()!==dt(TODAY).getUTCFullYear()?" ’"+String(A.getUTCFullYear()).slice(2):"";
  if(a===b)return ma+" "+A.getUTCDate();return (ma===mb?ma+" "+A.getUTCDate()+"–"+B.getUTCDate():ma+" "+A.getUTCDate()+"–"+mb+" "+B.getUTCDate())};
 const yearOf=d=>dt(d).getUTCFullYear();
@@ -383,22 +388,24 @@ const lastEvent=Math.max(TODAY,...EV.map(e=>e.e));
 let calY=dt(TODAY).getUTCFullYear(),calM=dt(TODAY).getUTCMonth(),selDay=null;
 
 const dist=e=>LOC?miles(LOC.lat,LOC.lon,e.lat,e.lon):null;
-const ORGS=["SCCA Regional","SCCA","NASA"],orgOf=sr=>ORGS.find(o=>sr===o||sr.startsWith(o+" ")),RGS=e=>e.region?e.region.split("/"):[];
-function seriesHit(e,S=F.series){const o=orgOf(e.series);if(!o)return S.has(e.series);
+const ORGS=["SCCA Regional","SCCA","NASA"],orgOf=sr=>ORGS.find(o=>sr===o||sr.startsWith(o+" "));
+function hit1(sr,rgs,S){const o=orgOf(sr);if(!o)return S.has(sr);
  const sel=[...S].filter(k=>orgOf(k.split("@")[0])===o);if(!sel.length)return false;
  const tiers=sel.filter(k=>!k.includes("@")),areas=sel.filter(k=>k.includes("@"));
- return (!tiers.length||tiers.includes(e.series))&&(!areas.length||RGS(e).some(r=>areas.includes(o+"@"+r)))}
+ return (!tiers.length||tiers.includes(sr))&&(!areas.length||rgs.some(r=>areas.includes(o+"@"+r)))}
+function seriesHit(e,S=F.series){return e.sers.some((sr,j)=>hit1(sr,e.rg[j],S))}
+const typeHit=(e,T)=>e.types.some(t=>T.has(t));
 /* highlight: an event stands out when it matches any highlight pick */
-const hit=e=>(ALW&&stars.has(e.id))||H.types.has(e.type)||(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
+const hit=e=>(ALW&&stars.has(e.id))||typeHit(e,H.types)||(H.series.size>0&&seriesHit(e,H.series))||H.tracks.has(e.track)||(H.star&&stars.has(e.id))||(H.near&&!!LOC&&dist(e)<=H.rad);
 const HLON=()=>H.types.size>0||H.series.size>0||H.tracks.size>0||H.star||(H.near&&!!LOC),isHL=e=>HLON()&&hit(e);
 const picked=L=>HLON()?L.filter(hit):L;
 function filtered(){const q=F.q.trim().toLowerCase();return EV.filter(e=>{
  if(ALW&&stars.has(e.id))return true;
- if((F.types.size||F.series.size)&&!(F.types.has(e.type)||seriesHit(e)))return false;
+ if((F.types.size||F.series.size)&&!(typeHit(e,F.types)||seriesHit(e)))return false;
  if(F.tracks.size&&!F.tracks.has(e.track))return false;
  if(F.star&&!stars.has(e.id))return false;
  if(F.near&&LOC&&dist(e)>F.rad)return false;
- if(q&&!(e.series+" "+(FULL[e.series]||"")+" "+e.fam+" "+e.track+" "+e.st+" "+e.type+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
+ if(q&&!(e.sers.join(" ")+" "+fullL(e)+" "+e.fam+" "+e.track+" "+e.st+" "+e.types.join(" ")+" "+e.region+" "+e.note).toLowerCase().includes(q))return false;
  return true})}
 
 /* tagline */
@@ -406,14 +413,14 @@ const TAGS=["Simple Fun Cars","Sorta Fast Cars","Send For Checkers","Speed For C
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wi=(wi+1)%TAGS.length;const a=$("#w1");a.style.opacity=0;setTimeout(()=>{a.textContent=TAGS[wi];a.style.opacity=1},300)},2800);
 
 /* controls */
-const cnt={};const bump=k=>cnt[k]=(cnt[k]||0)+1;EV.forEach(e=>{bump(e.series);const o=orgOf(e.series);if(o)RGS(e).forEach(r=>bump(o+"@"+r))});
+const cnt={};const bump=k=>cnt[k]=(cnt[k]||0)+1;EV.forEach(e=>e.sers.forEach((sr,j)=>{bump(sr);const o=orgOf(sr);if(o)e.rg[j].forEach(r=>bump(o+"@"+r))}));
 const FAMTYPE={"IMSA":"Pro","SRO America":"Pro","Other pro":"Pro","Endurance":"Enduro","Sprint & club":"Sprint","HPDE & coaching":"HST"};
-const STYPE={};{const tally={};ALL.forEach(e=>{tally[e.series]=tally[e.series]||{};tally[e.series][e.type]=(tally[e.series][e.type]||0)+1});
+const STYPE={};{const tally={};ALL.forEach(e=>e.sers.forEach(sr=>{tally[sr]=tally[sr]||{};tally[sr][e.type]=(tally[sr][e.type]||0)+1}));
  FAM.forEach(([f,l])=>l.forEach(sr=>{const t=tally[sr];STYPE[sr]=t?Object.entries(t).sort((a,b)=>b[1]-a[1])[0][0]:FAMTYPE[f]}))}
-const tcnt={};EV.forEach(e=>tcnt[e.type]=(tcnt[e.type]||0)+1);
+const tcnt={};EV.forEach(e=>e.types.forEach(t=>tcnt[t]=(tcnt[t]||0)+1));
 const LABEL={"SCCA Hoosier":"Super Tour","SCCA Majors":"Majors Tour","SCCA Runoffs":"Runoffs","SCCA Regional":"All regionals"},FAMLABEL={"Sprint & club":"Other club racing"};
 const schip=(sr,lab,tip,a)=>`<button class="chip sm${cnt[sr]?"":" none"}" data-${a}="${esc(sr)}" aria-pressed="false" title="${esc(tip||FULL[sr]||sr)}">${esc(lab||LABEL[sr]||sr)}<small>${cnt[sr]||"TBA"}</small></button>`;
-const areasOf=o=>[...new Set(EV.filter(e=>orgOf(e.series)===o).flatMap(RGS))].filter(r=>r!=="National").sort();
+const areasOf=o=>[...new Set(EV.flatMap(e=>e.sers.flatMap((sr,j)=>orgOf(sr)===o?e.rg[j]:[])))].filter(r=>r!=="National").sort();
 const orgBlock=(o,list,a)=>{const tiers=list.filter(sr=>orgOf(sr)===o),ar=areasOf(o);
  if(o==="SCCA")return `<span class="sub">SCCA · national tours</span>`+tiers.map(sr=>schip(sr,0,0,a)).join("")+`<span class="sub">SCCA · tour conference</span>`+ar.map(r=>schip("SCCA@"+r,r,`SCCA ${r} Conference (Super Tour and Majors)`,a)).join("");
  if(o==="SCCA Regional")return `<span class="sub">SCCA · regionals by region</span>`+tiers.map(sr=>schip(sr,0,0,a)).join("")+ar.map(r=>schip("SCCA Regional@"+r,r,`SCCA ${r} Region regionals`,a)).join("");
@@ -535,7 +542,7 @@ $("#hpanel [data-tags]").onclick=e=>{const b=e.target.closest("[data-unhl]");if(
  if(k==="t")H.types.delete(v);if(k==="s")H.series.delete(v);if(k==="r")H.tracks.delete(v);if(k==="m")H.star=false;if(k==="d")H.near=false;saveH();syncChips();render()};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2200)};
 const doCopy=async()=>{const L=picked(filtered()).slice(0,60);
- const txt="SFC Garage | upcoming track events\n"+L.map(e=>`${fmtRange(e.s,e.e)} · ${label(e)} @ ${e.track}, ${e.st} (${e.type}${e.fmt?", "+e.fmt:""})`).join("\n")+"\n#SFCgarage #trackday #grassrootsmotorsport";
+ const txt="SFC Garage | upcoming track events\n"+L.map(e=>`${fmtRange(e.s,e.e)} · ${label(e)} @ ${e.track}, ${e.st} (${e.typeL}${e.fmt?", "+e.fmt:""})`).join("\n")+"\n#SFCgarage #trackday #grassrootsmotorsport";
  try{await navigator.clipboard.writeText(txt);toast(`Copied ${L.length} events`)}catch(err){toast("Copy was blocked by this browser")}};
 
 const icsDate=x=>{const D=dt(x);return D.getUTCFullYear()+String(D.getUTCMonth()+1).padStart(2,"0")+String(D.getUTCDate()).padStart(2,"0")};
@@ -544,18 +551,18 @@ const doIcs=()=>{const L=stars.size?EV.filter(e=>stars.has(e.id)):picked(filtere
  const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SFC Garage//Track Calendar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:SFC Garage track events"];
  L.forEach(e=>lines.push("BEGIN:VEVENT","UID:"+icsEsc(e.id).replace(/[^A-Za-z0-9|.-]/g,"-")+"@sfcgarage.com","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+icsDate(e.s),"DTEND;VALUE=DATE:"+icsDate(e.e+1),
-  "SUMMARY:"+icsEsc(label(e)+" at "+e.track),"LOCATION:"+icsEsc(e.track+", "+e.st),"DESCRIPTION:"+icsEsc((FULL[e.series]||e.series)+" · "+e.type+(e.fmt?" · "+e.fmt:"")+(e.note?" · "+e.note:"")+". From sfcgarage.com; confirm with the organizer."),"END:VEVENT"));
+  "SUMMARY:"+icsEsc(label(e)+" at "+e.track),"LOCATION:"+icsEsc(e.track+", "+e.st),"DESCRIPTION:"+icsEsc(fullL(e)+" · "+e.typeL+(e.fmt?" · "+e.fmt:"")+(e.note?" · "+e.note:"")+". From sfcgarage.com; confirm with the organizer."),"END:VEVENT"));
  lines.push("END:VCALENDAR");
  try{const url=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar"}));const a=document.createElement("a");a.href=url;a.download=stars.size?"sfc-garage-my-events.ics":"sfc-garage-track-events.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast(stars.size?`Saved your ${L.length} starred events`:`Saved ${L.length} events`)}catch(err){toast("Download was blocked by this browser")}};
 const gcal=e=>{const d=x=>{const D=dt(x);return D.getUTCFullYear()+String(D.getUTCMonth()+1).padStart(2,"0")+String(D.getUTCDate()).padStart(2,"0")};
- return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(label(e)+" at "+e.track)+"&dates="+d(e.s)+"/"+d(e.e+1)+"&location="+encodeURIComponent(e.track+", "+e.st)+"&details="+encodeURIComponent((FULL[e.series]||e.series)+"\n"+e.type+(e.fmt?" · "+e.fmt:"")+(e.note?"\n"+e.note:"")+"\nFound on the SFC Garage track calendar. Confirm dates with the organizer.")};
+ return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(label(e)+" at "+e.track)+"&dates="+d(e.s)+"/"+d(e.e+1)+"&location="+encodeURIComponent(e.track+", "+e.st)+"&details="+encodeURIComponent(fullL(e)+"\n"+e.typeL+(e.fmt?" · "+e.fmt:"")+(e.note?"\n"+e.note:"")+"\nFound on the SFC Garage track calendar. Confirm dates with the organizer.")};
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 function card(e){const d=dist(e),live=e.s<=TODAY;const hc=HLON()?(hit(e)?" hl":" dim"):"";return `<article class="ev${live?" live":""}${hc}" data-sd="${Math.max(e.s,TODAY)}" style="--c:var(${e.cv})">
  <div class="date">${fmtRange(e.s,e.e)}<small>${live?"On track now":dowRange(e.s,e.e)}</small></div>
- <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(FULL[e.series]||e.series)}">${esc(e.series)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}${GUIDE[e.track]?` <a class="tg-link" href="${GUIDE[e.track]}">Track guide</a>`:""}</div>
- <div class="meta"><span class="t">${e.type}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region.replace(/\//g," + "))}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi away</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
+ <div><div class="what">${PROFAM.has(e.fam)?`<span class="fam-tag">${esc(e.fam)}</span> `:""}<span title="${esc(fullL(e))}">${esc(e.seriesL)}</span> · <button data-track="${esc(e.track)}" title="Show only ${esc(e.track)}">${esc(e.track)}</button>, ${esc(e.st)}${GUIDE[e.track]?` <a class="tg-link" href="${GUIDE[e.track]}">Track guide</a>`:""}</div>
+ <div class="meta"><span class="t">${esc(e.typeL)}</span>${e.fmt?`<span>${esc(e.fmt)}</span>`:""}${e.region?`<span>${esc(e.region)}</span>`:""}${d!=null?`<span>${Math.round(d).toLocaleString()} mi away</span>`:""}${e.note?`<span class="note">${esc(e.note)}</span>`:""}</div></div>
  <div class="acts"><a class="gcal" href="${gcal(e)}" target="_blank" rel="noopener" title="Add to Google Calendar" aria-label="Add to Google Calendar">${CAL}</a>
  <button class="star" data-star="${esc(e.id)}" aria-pressed="${stars.has(e.id)}" title="Save to my events" aria-label="Save to my events">${STAR}</button></div></article>`}
 
@@ -574,7 +581,7 @@ function empty(){return `<div class="empty"><h2 class="cond">No upcoming events 
 function calView(L){const first=Date.UTC(calY,calM,1)/MS,dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),lead=dt(first).getUTCDay();
  let cells=DOW.map(d=>`<div class="dow">${d}</div>`).join("");const tot=Math.ceil((lead+dim)/7)*7;
  for(let i=0;i<tot;i++){const d=first-lead+i,inM=i>=lead&&i<lead+dim,on=L.filter(e=>e.s<=d&&e.e>=d);if(HLON())on.sort((a,b)=>hit(b)-hit(a));const hd=on.some(isHL);const D=dt(d);
-  cells+=`<button class="day${inM?"":" out"}${d===TODAY?" today":""}${d===selDay?" sel":""}${d<TODAY?" gone":""}${hd?" hlday":""}" data-day="${d}" aria-label="${MON[D.getUTCMonth()]} ${D.getUTCDate()}, ${on.length} events"><span class="n">${D.getUTCDate()}</span>${on.slice(0,4).map(e=>`<span class="bar${HLON()&&!hit(e)?" dim":""}" style="--c:var(${e.cv})">${esc(e.track)} · ${esc(e.series)}</span>`).join("")}${on.length>4?`<span class="plus">+${on.length-4} more</span>`:""}</button>`}
+  cells+=`<button class="day${inM?"":" out"}${d===TODAY?" today":""}${d===selDay?" sel":""}${d<TODAY?" gone":""}${hd?" hlday":""}" data-day="${d}" aria-label="${MON[D.getUTCMonth()]} ${D.getUTCDate()}, ${on.length} events"><span class="n">${D.getUTCDate()}</span>${on.slice(0,4).map(e=>`<span class="bar${HLON()&&!hit(e)?" dim":""}" style="--c:var(${e.cv})">${esc(e.track)} · ${esc(e.seriesL)}</span>`).join("")}${on.length>4?`<span class="plus">+${on.length-4} more</span>`:""}</button>`}
  const pick=selDay!=null?L.filter(e=>e.s<=selDay&&e.e>=selDay):L.filter(e=>e.e>=first&&e.s<first+dim);
  const canPrev=first>firstMonth,canNext=Date.UTC(calY,calM+1,1)/MS<=lastEvent;
  const pm=(calM+11)%12,nm=(calM+1)%12;
@@ -608,7 +615,7 @@ function strip(L){const s=$("#ssvg"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  g+=`<line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="#555"/><line x1="1" x2="1" y1="4" y2="${H-bot}" stroke="var(--red)" stroke-width="2"/><text x="5" y="11" fill="#ff6a5a" font-size="12" font-weight="600" font-family="Barlow">Now</text>`;
  s.innerHTML=g}
 
-function header(L){const tr=new Set(L.map(e=>e.track)).size,se=new Set(L.map(e=>e.series)).size;
+function header(L){const tr=new Set(L.map(e=>e.track)).size,se=new Set(L.flatMap(e=>e.sers)).size;
  $("#stats").innerHTML=`<span><b>${L.length}</b>events</span>${HLON()?`<span><b>${L.filter(hit).length}</b>highlighted</span>`:""}<span><b>${tr}</b>tracks</span><span><b>${se}</b>series</span>`;
  $("#legend").innerHTML=TYPES.map(([t,c])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join("")+(HLON()?'<span><i style="background:#4a4a48"></i>Not highlighted</span>':"");
  const P=picked(L),live=P.filter(e=>e.s<=TODAY),nx=P.find(e=>e.s>TODAY);
@@ -641,7 +648,7 @@ $("#view").addEventListener("mousemove",e=>{const p=e.target.closest(".pin"),tip
 $("#ssvg").addEventListener("click",e=>{const r=e.target.closest("[data-wk]");if(!r)return;const k=+r.dataset.wk;
  if(view!=="list"){location.hash="list";setTimeout(()=>jump(k),50)}else jump(k)});
 function jump(k){const all=[...document.querySelectorAll("article.ev[data-sd]")];const i=all.findIndex(a=>+a.dataset.sd>=k);let el=i<0?null:all[i];if(el){const p=el.previousElementSibling;if(p&&p.matches("h2.wk"))el=p}if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else toast("No events that week")}
-$("#ftnote").textContent=`${EV.length} upcoming events across ${new Set(EV.map(e=>e.series)).size} series and ${new Set(EV.map(e=>e.track)).size} tracks. Schedules last checked ${UPDATED}. Past events drop off automatically.`;
+$("#ftnote").textContent=`${EV.length} upcoming events across ${new Set(EV.flatMap(e=>e.sers)).size} series and ${new Set(EV.map(e=>e.track)).size} tracks. Schedules last checked ${UPDATED}. Past events drop off automatically.`;
 $("#upd").textContent=`Rolling 12 months · updated ${UPDATED}`;
 try{const l=JSON.parse(localStorage.getItem("sfc-loc")||"null");if(l&&isFinite(l.lat)&&isFinite(l.lon))LOC={label:String(l.label),lat:+l.lat,lon:+l.lon};
  else{const h=localStorage.getItem("sfc-home");if(h&&TRACKS[h])LOC={label:h,lat:TRACKS[h][0],lon:TRACKS[h][1]}}}catch(e){}

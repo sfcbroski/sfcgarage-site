@@ -339,9 +339,9 @@ def guide_page(g):
  var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  function fd(s){{var p=s.split("-");return M[+p[1]-1]+" "+(+p[2])}}
  function esc(s){{return String(s).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
- var L=S.DATA.trim().split("\\n").map(function(l){{var a=l.split("|");return{{s:a[0],e:a[1]||a[0],sr:a[2],tr:a[3],ty:a[4],nt:a[6]||""}}}}).filter(function(e){{return e.tr==={json.dumps(g['cal'])}&&e.e>=today}}).sort(function(a,b){{return a.s<b.s?-1:1}});
+ var L=S.DATA.trim().split("\\n").map(function(l){{var a=l.split("|");return{{s:a[0],e:a[1]||a[0],sr:a[2].split("+").join(" + "),tr:a[3],ty:a[4].split("+").join(" + "),nt:a[6]||""}}}}).filter(function(e){{return e.tr==={json.dumps(g['cal'])}&&e.e>=today}}).sort(function(a,b){{return a.s<b.s?-1:1}});
  if(!L.length){{box.innerHTML='<p>Nothing on the calendar right now. Check back soon.</p>';return}}
- box.innerHTML=L.slice(0,12).map(function(e){{var y=e.s.slice(0,4);return '<div class="e"><span class="d">'+fd(e.s)+(e.e!==e.s?"–"+(e.e.slice(5,7)===e.s.slice(5,7)?(+e.e.slice(8)):fd(e.e)):"")+", "+y+'</span><span><b title="'+esc((S.FULL&&S.FULL[e.sr])||e.sr)+'">'+esc(e.sr)+'</b><span class="nt">'+esc(e.nt)+'</span></span><span class="ty">'+esc(e.ty)+'</span></div>'}}).join("")+(L.length>12?'<p><a href="../calendar.html">See all '+L.length+' events</a></p>':"");
+ box.innerHTML=L.slice(0,12).map(function(e){{var y=e.s.slice(0,4);return '<div class="e"><span class="d">'+fd(e.s)+(e.e!==e.s?"–"+(e.e.slice(5,7)===e.s.slice(5,7)?(+e.e.slice(8)):fd(e.e)):"")+", "+y+'</span><span><b title="'+esc(e.sr.split(" + ").map(function(x){{return (S.FULL&&S.FULL[x])||x}}).join(" + "))+'">'+esc(e.sr)+'</b><span class="nt">'+esc(e.nt)+'</span></span><span class="ty">'+esc(e.ty)+'</span></div>'}}).join("")+(L.length>12?'<p><a href="../calendar.html">See all '+L.length+' events</a></p>':"");
 }})();
 </script>
 </body>
